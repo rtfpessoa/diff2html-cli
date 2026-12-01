@@ -69,11 +69,16 @@ export default defineConfig([
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
   },
   {
+    files: ['**/*.{js,jsx}'],
+    settings: { 'import-x/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] } },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [tsPlugin.configs['flat/recommended'], importX.flatConfigs.typescript],
   },
   {
-    files: ['src/__tests__/**/*.{js,jsx,ts,tsx}'],
+    // Match Jest's default test discovery.
+    files: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[tj]s?(x)'],
     extends: [jest.configs['flat/recommended'], jest.configs['flat/style']],
   },
   {
