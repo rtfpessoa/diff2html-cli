@@ -2,7 +2,6 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { writeSync } from 'clipboardy';
 import open from 'open';
 import { parse, html, Diff2HtmlConfig } from 'diff2html';
 
@@ -214,6 +213,7 @@ export async function postToDiffy(diff: string, diffyOutput: DiffyType): Promise
   if (diffyOutput === 'browser') {
     open(url);
   } else if (diffyOutput === 'pbcopy') {
+    const { writeSync } = await import('clipboardy');
     writeSync(url);
   }
 
