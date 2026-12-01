@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { describe, expect, test } from '@jest/globals';
 
 import * as utils from '../utils';
 

@@ -1,7 +1,6 @@
-import type { JestConfigWithTsJest } from 'ts-jest';
-
-const jestConfig: JestConfigWithTsJest = {
-  preset: 'ts-jest',
+/** @type {import('jest').Config} */
+module.exports = {
+  transform: { '^.+\\.tsx?$': 'ts-jest' },
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
@@ -21,5 +20,3 @@ const jestConfig: JestConfigWithTsJest = {
     },
   },
 };
-
-export default jestConfig;
