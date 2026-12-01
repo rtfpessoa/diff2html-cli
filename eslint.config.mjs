@@ -70,7 +70,7 @@ export default defineConfig([
   },
   {
     files: ['**/*.{js,jsx}'],
-    settings: { 'import-x/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] } },
+    settings: { 'import-x/parsers': { '@typescript-eslint/parser': ['.jsx', '.ts', '.tsx'] } },
   },
   {
     files: ['**/*.{ts,tsx}'],
