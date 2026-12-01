@@ -95,10 +95,15 @@ function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme
   const pageTitle = config.pageTitle;
   const pageHeader = config.pageHeader;
 
-  const gitHubTheme =
-    colorScheme === 'light' ? lightGitHubTheme : colorScheme === 'dark' ? darkGitHubTheme : autoGitHubTheme;
-
-  const baseStyle = colorScheme === 'light' ? lightBaseStyle : colorScheme === 'dark' ? darkBaseStyle : autoBaseStyle;
+  let gitHubTheme = autoGitHubTheme;
+  let baseStyle = autoBaseStyle;
+  if (colorScheme === 'light') {
+    gitHubTheme = lightGitHubTheme;
+    baseStyle = lightBaseStyle;
+  } else if (colorScheme === 'dark') {
+    gitHubTheme = darkGitHubTheme;
+    baseStyle = darkBaseStyle;
+  }
 
   /* HACK:
    *   Replace needs to receive a function as the second argument to perform an exact replacement.
@@ -204,6 +209,7 @@ async function copyToClipboard(text: string): Promise<void> {
   // clipboardy@2 also mistakes Podman on WSL2 for the Windows host. Keep its Linux helper order.
   const args = ['--clipboard', '--input'];
   const options = { input: text };
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- Prefer the system xsel before the bundled fallback.
   if (childProcess.spawnSync('xsel', args, options).status === 0) return;
 
   const bundledXsel = path.resolve(path.dirname(require.resolve('clipboardy')), 'fallbacks', 'linux', 'xsel');
