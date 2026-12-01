@@ -1,23 +1,10 @@
 import type { JestConfigWithTsJest } from 'ts-jest';
 
 const jestConfig: JestConfigWithTsJest = {
-  preset: 'ts-jest/presets/default-esm',
+  preset: 'ts-jest',
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
-  moduleFileExtensions: ['js', 'json', 'jsx', 'node', 'ts', 'tsx'],
-  transform: {
-    // '^.+\\.tsx?$' to process ts with `ts-jest`
-    // '^.+\\.[tj]sx?$' to process js/ts with `ts-jest`
-    // '^.+\\.m?[tj]sx?$' to process js/ts/mjs/mts with `ts-jest`
-    '^.+\\.m?[tj]sx?$': [
-      'ts-jest',
-      {
-        useESM: true,
-      },
-    ],
-  },
-  extensionsToTreatAsEsm: ['.ts'],
   verbose: true,
   testEnvironment: 'node',
   coverageDirectory: './coverage',

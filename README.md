@@ -60,6 +60,8 @@ Diff to Html generates pretty HTML diffs from unified and git diff output in you
 
 ## Setup
 
+The installed CLI requires Node.js 12 or later. Use a maintained version of Node.js when possible.
+
 ```sh
 npm install -g diff2html-cli
 ```
@@ -175,6 +177,9 @@ This is a developer friendly project, all the contributions are welcome. To cont
 your changes following the guidelines described in `CONTRIBUTING.md`. I will try to review them as soon as possible.
 
 ## Developing
+
+Use a modern Node.js version from CI and Yarn Classic (1.x) for development. The Node.js 12 minimum applies to the
+installed CLI, not the development tools.
 
 Make some changes, `yarn build` and then `./bin/diff2html` 😉
 

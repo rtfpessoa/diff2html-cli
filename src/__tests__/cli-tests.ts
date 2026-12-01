@@ -1,32 +1,30 @@
+import os from 'os';
+import path from 'path';
 import { jest } from '@jest/globals';
+import { writeSync } from 'clipboardy';
+import open from 'open';
 
-let cli: typeof import('../cli');
+import * as cli from '../cli';
+import { parseArgv } from '../configuration';
+import { put } from '../http-utils';
+import * as utils from '../utils';
+import { setup } from '../yargs';
 
-const readFileSpy: jest.Mock<() => string> = jest.fn();
-const readStdinSpy: jest.Mock<() => Promise<string>> = jest.fn();
-const writeFileSpy: jest.Mock<(filePath: string, content: string) => void> = jest.fn();
-const executeSpy: jest.Mock<(executable: string, args: string[]) => string> = jest.fn();
-jest.unstable_mockModule('../utils', async () => ({
-  readFile: readFileSpy,
-  readStdin: readStdinSpy,
-  execute: executeSpy,
-  writeFile: writeFileSpy,
-}));
+jest.mock('clipboardy', () => ({ writeSync: jest.fn() }));
+jest.mock('open', () => jest.fn());
+jest.mock('../utils');
+jest.mock('../http-utils', () => ({ put: jest.fn() }));
+jest.mock('../logger', () => ({ print: jest.fn() }));
 
-const putSpy: jest.Mock<(url: string, payload: object) => Promise<unknown>> = jest.fn();
-jest.unstable_mockModule('../http-utils', async () => ({
-  put: putSpy,
-}));
-
-beforeEach(async () => {
-  cli = await import('../cli');
-});
+const readFileSpy = jest.mocked(utils.readFile);
+const readStdinSpy = jest.mocked(utils.readStdin);
+const writeFileSpy = jest.mocked(utils.writeFile);
+const executeSpy = jest.mocked(utils.execute);
+const putSpy = jest.mocked(put);
 
 afterEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
 });
-
-process.argv = ['node', 'diff2html.js', '-i', 'stdin', '--', 'test'];
 
 describe('cli', () => {
   describe('getInput', () => {
@@ -114,24 +112,77 @@ describe('cli', () => {
     });
   });
 
+  describe('getOutput', () => {
+    test('should fail with exit code 4 if the template does not exist', async () => {
+      const argv = process.argv;
+      const exitCode = process.exitCode;
+      const template = path.join(__filename, 'missing-template.html');
+      try {
+        process.argv = ['node', 'diff2html.js', '--hwt', template];
+        const [options, config] = parseArgv(await setup());
+
+        expect(() => cli.getOutput(options, config, 'input')).toThrow(`Template ('${template}') not found!`);
+        expect(process.exitCode).toBe(4);
+      } finally {
+        process.argv = argv;
+        process.exitCode = exitCode;
+      }
+    });
+  });
+
   describe('preview', () => {
-    test('should call `utils.writeFile`', async () => {
-      writeFileSpy.mockReturnValue();
+    test('should write the preview file and pass its path to the opener', () => {
+      cli.preview('output', 'html');
 
-      cli.preview('a', 'b');
-
+      const filePath = path.resolve(os.tmpdir(), 'diff.html');
       expect(writeFileSpy).toHaveBeenCalledTimes(1);
+      expect(writeFileSpy).toHaveBeenCalledWith(filePath, 'output');
+      expect(open).toHaveBeenCalledWith(filePath, { wait: false });
     });
   });
 
   describe('postToDiffy', () => {
-    test('should call `http.put`', async () => {
-      putSpy.mockReturnValue(Promise.resolve({ id: 'foo' }));
+    const diffUrl = 'https://diffy.org/diff/foo';
 
-      await cli.postToDiffy('a', 'print');
+    test('should request a link without opening it or copying it in print mode', async () => {
+      putSpy.mockResolvedValue({ id: 'foo' });
+
+      await expect(cli.postToDiffy('a', 'print')).resolves.toBe(diffUrl);
 
       expect(putSpy).toHaveBeenCalledTimes(1);
       expect(putSpy).toHaveBeenCalledWith('https://diffy.org/api/diff/', { diff: 'a' });
+      expect(open).not.toHaveBeenCalled();
+      expect(writeSync).not.toHaveBeenCalled();
+    });
+
+    test('should pass the generated link to the opener in browser mode', async () => {
+      putSpy.mockResolvedValue({ id: 'foo' });
+
+      await cli.postToDiffy('a', 'browser');
+
+      expect(open).toHaveBeenCalledWith(diffUrl);
+      expect(writeSync).not.toHaveBeenCalled();
+    });
+
+    test('should pass the generated link to the clipboard adapter in pbcopy mode', async () => {
+      putSpy.mockResolvedValue({ id: 'foo' });
+
+      await cli.postToDiffy('a', 'pbcopy');
+
+      expect(writeSync).toHaveBeenCalledWith(diffUrl);
+      expect(open).not.toHaveBeenCalled();
+    });
+
+    test('should report an API error response', async () => {
+      putSpy.mockResolvedValue({ error: 'Upload failed' });
+
+      await expect(cli.postToDiffy('a', 'print')).rejects.toThrow('Upload failed');
+    });
+
+    test('should reject a response without an id or an API error', async () => {
+      putSpy.mockResolvedValue({});
+
+      await expect(cli.postToDiffy('a', 'print')).rejects.toThrow("Could not find 'id'");
     });
   });
 });
