@@ -1,3 +1,4 @@
+import childProcess from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -173,11 +174,42 @@ export function getOutput(options: Diff2HtmlConfig, config: Configuration, input
   }
 }
 
+function isPodman(): boolean {
+  return process.platform === 'linux' && fs.existsSync('/run/.containerenv');
+}
+
+function openTarget(target: string): void {
+  // open@8 misses the Podman marker and can otherwise dispatch to Windows under WSL2.
+  const app = isPodman() ? { name: require.resolve('open/xdg-open') } : undefined;
+  open(target, { wait: false, ...(app && { app }) });
+}
+
+async function copyToClipboard(text: string): Promise<void> {
+  if (!isPodman()) {
+    const { writeSync } = await import('clipboardy');
+    writeSync(text);
+    return;
+  }
+
+  // clipboardy@2 also mistakes Podman on WSL2 for the Windows host. Keep its Linux helper order.
+  const args = ['--clipboard', '--input'];
+  const options = { input: text };
+  if (childProcess.spawnSync('xsel', args, options).status === 0) return;
+
+  const bundledXsel = path.resolve(path.dirname(require.resolve('clipboardy')), 'fallbacks', 'linux', 'xsel');
+  const result = childProcess.spawnSync(bundledXsel, args, options);
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const reason = result.signal ?? `exit ${result.status}`;
+    throw new Error(`xsel failed (${reason})`);
+  }
+}
+
 export function preview(content: string, format: string): void {
   const filename = `diff.${format}`;
   const filePath: string = path.resolve(os.tmpdir(), filename);
   utils.writeFile(filePath, content);
-  open(filePath, { wait: false });
+  openTarget(filePath);
 }
 
 type CreateDiffResponse = { id: string };
@@ -211,10 +243,9 @@ export async function postToDiffy(diff: string, diffyOutput: DiffyType): Promise
   log.print(url);
 
   if (diffyOutput === 'browser') {
-    open(url);
+    openTarget(url);
   } else if (diffyOutput === 'pbcopy') {
-    const { writeSync } = await import('clipboardy');
-    writeSync(url);
+    await copyToClipboard(url);
   }
 
   return url;

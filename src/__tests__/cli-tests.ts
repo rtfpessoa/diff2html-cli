@@ -160,7 +160,7 @@ describe('cli', () => {
 
       await cli.postToDiffy('a', 'browser');
 
-      expect(open).toHaveBeenCalledWith(diffUrl);
+      expect(open).toHaveBeenCalledWith(diffUrl, { wait: false });
       expect(writeSync).not.toHaveBeenCalled();
     });
 

@@ -100,8 +100,9 @@ Usage: diff2html [ flags and/or options ] -- [git diff passthrough flags and opt
 
 On Linux, `-u pbcopy` requires `getconf` on `PATH` when Node.js is not x64.
 
-In Podman containers on WSL2, browser preview and clipboard integration may try to use Windows helpers. Use `-o stdout`
-to print the rendered diff or `-u print` to print the Diffy link without opening or copying it.
+In Podman containers on WSL2, browser preview and clipboard integration use the container's Linux helpers. If the
+container has no desktop or clipboard access, use `-o stdout` to print the rendered diff or `-u print` to print the
+Diffy link.
 
 ### Exit Status Codes
 
