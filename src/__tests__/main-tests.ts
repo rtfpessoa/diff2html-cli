@@ -1,36 +1,36 @@
-import { fileURLToPath } from 'url';
+import { resolve } from 'path';
 import { jest, expect } from '@jest/globals';
 
-import { Configuration, InputType } from '../types';
-import { Diff2HtmlConfig } from 'diff2html';
+import * as cli from '../cli';
+import * as log from '../logger';
+import * as command from '../main';
 
-let command: typeof import('../main');
-
-const getInputSpy: jest.Mock<(inputType: InputType, inputArgs: string[], ignore: string[]) => Promise<string>> =
-  jest.fn();
-const getOutputSpy: jest.Mock<(options: Diff2HtmlConfig, config: Configuration, input: string) => string> = jest.fn();
-const previewSpy: jest.Mock<(content: string, format: string) => void> = jest.fn();
-jest.unstable_mockModule('../cli', async () => ({
-  getInput: getInputSpy,
-  getOutput: getOutputSpy,
-  preview: previewSpy,
+jest.mock('../cli', () => ({
+  getInput: jest.fn(),
+  getOutput: jest.fn(),
+  preview: jest.fn(),
 }));
+jest.mock('../logger', () => ({ error: jest.fn() }));
 
-beforeEach(async () => {
-  command = await import('../main');
+const getInputSpy = jest.mocked(cli.getInput);
+const getOutputSpy = jest.mocked(cli.getOutput);
+const previewSpy = jest.mocked(cli.preview);
+const { argv, exitCode } = process;
+
+beforeEach(() => {
+  process.argv = ['node', 'diff2html.js', '-i', 'file', '--', 'test'];
 });
 
 afterEach(() => {
-  jest.clearAllMocks();
+  process.argv = argv;
+  process.exitCode = exitCode;
+  jest.resetAllMocks();
 });
 
-process.argv = ['node', 'diff2html.js', '-i', 'file', '--', 'test'];
-
-describe('cli', () => {
+describe('main', () => {
   test('should parse input and run', async () => {
-    getInputSpy.mockReturnValue(Promise.resolve('input'));
+    getInputSpy.mockResolvedValue('input');
     getOutputSpy.mockReturnValue('output');
-    previewSpy.mockReturnValue();
 
     await command.main();
 
@@ -58,7 +58,7 @@ describe('cli', () => {
         fileContentToggle: true,
         formatType: 'html',
         highlightCode: true,
-        htmlWrapperTemplate: fileURLToPath(new URL('../../template.html', import.meta.url)),
+        htmlWrapperTemplate: resolve(__dirname, '../../template.html'),
         ignore: [],
         inputSource: 'file',
         outputDestinationFile: undefined,
@@ -70,5 +70,27 @@ describe('cli', () => {
       },
       'input',
     );
+    expect(previewSpy).toHaveBeenCalledWith('output', 'html');
+  });
+
+  test('should report an empty input and exit with code 3', async () => {
+    getInputSpy.mockResolvedValue('');
+
+    await command.main();
+
+    expect(process.exitCode).toBe(3);
+    expect(log.error).toHaveBeenCalledWith('The input is empty. Try again.');
+    expect(getOutputSpy).not.toHaveBeenCalled();
+  });
+
+  test('should report an input error and exit with code 1', async () => {
+    const error = new Error('Could not read input');
+    getInputSpy.mockRejectedValue(error);
+
+    await command.main();
+
+    expect(process.exitCode).toBe(1);
+    expect(log.error).toHaveBeenCalledWith(error);
+    expect(getOutputSpy).not.toHaveBeenCalled();
   });
 });

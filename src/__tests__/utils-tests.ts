@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'fs';
+import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -9,15 +9,16 @@ const stringToCompare = 'This is a rand0m preTTy string to write and read a file
 describe('utils', () => {
   test('should write and read file synchronously', () => {
     const fixtureDir = mkdtempSync(join(tmpdir(), 'diff2html-cli-test-'));
+    const filePath = join(fixtureDir, 'file.test');
     try {
-      const filePath = join(fixtureDir, 'file.test');
       utils.writeFile(filePath, stringToCompare);
 
       const contentRead = utils.readFile(filePath);
 
       expect(stringToCompare).toBe(contentRead);
     } finally {
-      rmSync(fixtureDir, { recursive: true, force: true });
+      if (existsSync(filePath)) unlinkSync(filePath);
+      rmdirSync(fixtureDir);
     }
   });
 

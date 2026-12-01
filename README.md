@@ -60,6 +60,8 @@ Diff to Html generates pretty HTML diffs from unified and git diff output in you
 
 ## Setup
 
+The installed CLI requires Node.js 12 or later. Use a maintained version of Node.js when possible.
+
 ```sh
 npm install -g diff2html-cli
 ```
@@ -95,6 +97,12 @@ Usage: diff2html [ flags and/or options ] -- [git diff passthrough flags and opt
 | --ig  | --ignore                          | Ignore particular files from the diff                                                              | `[string]`                   |           |
 | -v    | --version                         | Show version number                                                                                |                              |           |
 | -h    | --help                            | Show help                                                                                          |                              |           |
+
+On Linux outside Podman containers, `-u pbcopy` requires `getconf` on `PATH` when Node.js is not x64.
+
+In Podman containers on WSL2, browser preview and clipboard integration use the container's Linux helpers. If the
+container has no desktop or clipboard access, use `-o stdout` to print the rendered diff or `-u print` to print the
+Diffy link.
 
 ### Exit Status Codes
 
@@ -175,6 +183,9 @@ This is a developer friendly project, all the contributions are welcome. To cont
 your changes following the guidelines described in `CONTRIBUTING.md`. I will try to review them as soon as possible.
 
 ## Developing
+
+Use a modern Node.js version from CI and Yarn Classic (1.x) for development. The Node.js 12 minimum applies to the
+installed CLI, not the development tools.
 
 Make some changes, `yarn build` and then `./bin/diff2html` 😉
 
