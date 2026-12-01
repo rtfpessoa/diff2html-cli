@@ -10,23 +10,17 @@ on:
 jobs:
   version:
     runs-on: ubuntu-latest
-    container:
-      image: codacy/git-version
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Fix tar access
-        run: apk add --update --no-progress tar
-      - name: Fix git access
-        run: |
-          git config --global --add safe.directory /__w/diff2html-cli/diff2html-cli
       - name: Get next version
         run: |
-          export NEXT_VERSION="$(/bin/git-version --folder=$PWD --release-branch=master)"
+          NEXT_VERSION="$(docker run --rm --volume "${GITHUB_WORKSPACE}:/repo:ro" \
+            codacy/git-version /bin/git-version --folder=/repo --release-branch=master)"
           echo "Next version is ${NEXT_VERSION}"
           echo "${NEXT_VERSION}" > .version
-          echo "version=${NEXT_VERSION}" >> $GITHUB_ENV
+          echo "version=${NEXT_VERSION}" >> "${GITHUB_ENV}"
       - name: Get next npm tag name
         run: |
           if [ "${GITHUB_REF_NAME}" = "master" ]; then
