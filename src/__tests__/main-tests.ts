@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'url';
 import { jest, expect } from '@jest/globals';
 
 import { Configuration, InputType } from '../types';
@@ -57,7 +58,7 @@ describe('cli', () => {
         fileContentToggle: true,
         formatType: 'html',
         highlightCode: true,
-        htmlWrapperTemplate: expect.stringContaining('diff2html-cli/template.html'),
+        htmlWrapperTemplate: fileURLToPath(new URL('../../template.html', import.meta.url)),
         ignore: [],
         inputSource: 'file',
         outputDestinationFile: undefined,
