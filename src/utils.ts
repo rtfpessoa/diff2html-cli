@@ -4,7 +4,7 @@ import fs from 'fs';
 export function exists(filePath: string): boolean {
   try {
     return fs.existsSync(filePath);
-  } catch (ignore) {
+  } catch {
     return false;
   }
 }

@@ -14,6 +14,7 @@ export function put(url: string, payload: object): Promise<unknown> {
       return JSON.parse(bodyText);
     } catch (error) {
       if (error instanceof SyntaxError) {
+        // eslint-disable-next-line preserve-caught-error -- Node 12 does not support Error cause options.
         throw new Error(`Failed to parse response json.\nBody:\n\n${bodyText}`);
       } else {
         throw error;
