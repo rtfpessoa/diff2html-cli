@@ -77,7 +77,7 @@ export default defineConfig([
     extends: [tsPlugin.configs['flat/recommended'], importX.flatConfigs.typescript],
   },
   {
-    // Match Jest's default test discovery.
+    // Match testMatch in jest.config.cjs.
     files: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[tj]s?(x)'],
     extends: [jest.configs['flat/recommended'], jest.configs['flat/style']],
   },

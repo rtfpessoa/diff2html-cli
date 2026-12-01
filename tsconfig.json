@@ -3,9 +3,11 @@
   "exclude": ["node_modules", "src/__tests__/**"],
   "compilerOptions": {
     "moduleResolution": "Node",
+    "ignoreDeprecations": "6.0",
     "target": "ES2019",
     "module": "CommonJS",
     "lib": ["ES2019"],
+    "types": ["node"],
     "jsx": "preserve",
     "rootDir": "src",
     "outDir": "lib",

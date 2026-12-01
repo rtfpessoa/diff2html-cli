@@ -184,8 +184,8 @@ your changes following the guidelines described in `CONTRIBUTING.md`. I will try
 
 ## Developing
 
-Use a modern Node.js version from CI and Yarn Classic (1.x) for development. The Node.js 12 minimum applies to the
-installed CLI, not the development tools.
+Use a modern Node.js version from CI and Yarn Classic (1.x) for development. The pre-commit hooks require Git 2.32 or
+newer. The Node.js 12 minimum applies to the installed CLI, not the development tools.
 
 Make some changes, `yarn build` and then `./bin/diff2html` 😉
 

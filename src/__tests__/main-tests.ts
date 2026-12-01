@@ -1,5 +1,6 @@
 import { resolve } from 'path';
-import { jest, expect } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { ColorSchemeType } from 'diff2html/lib/types.js';
 
 import * as cli from '../cli';
 import * as log from '../logger';
@@ -51,7 +52,7 @@ describe('main', () => {
         maxLineSizeInBlockForComparison: 200,
         outputFormat: 'line-by-line',
         renderNothingWhenEmpty: false,
-        colorScheme: 'auto',
+        colorScheme: ColorSchemeType.AUTO,
       },
       {
         diffyType: undefined,
@@ -90,7 +91,7 @@ describe('main', () => {
     await command.main();
 
     expect(process.exitCode).toBe(1);
-    expect(log.error).toHaveBeenCalledWith(error);
+    expect(jest.mocked(log.error).mock.calls).toEqual([[error]]);
     expect(getOutputSpy).not.toHaveBeenCalled();
   });
 });
