@@ -178,9 +178,19 @@ function isPodman(): boolean {
   return process.platform === 'linux' && fs.existsSync('/run/.containerenv');
 }
 
+function podmanOpener(): string {
+  try {
+    const bundledOpener = require.resolve('open/xdg-open');
+    fs.accessSync(bundledOpener, fs.constants.X_OK);
+    return bundledOpener;
+  } catch {
+    return 'xdg-open';
+  }
+}
+
 function openTarget(target: string): void {
   // open@8 misses the Podman marker and can otherwise dispatch to Windows under WSL2.
-  const app = isPodman() ? { name: require.resolve('open/xdg-open') } : undefined;
+  const app = isPodman() ? { name: podmanOpener() } : undefined;
   open(target, { wait: false, ...(app && { app }) });
 }
 

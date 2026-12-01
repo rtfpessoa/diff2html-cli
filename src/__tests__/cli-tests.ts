@@ -1,3 +1,4 @@
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { jest } from '@jest/globals';
@@ -10,6 +11,7 @@ import { put } from '../http-utils';
 import * as utils from '../utils';
 import { setup } from '../yargs';
 
+jest.mock('child_process');
 jest.mock('clipboardy', () => ({ writeSync: jest.fn() }));
 jest.mock('open', () => jest.fn());
 jest.mock('../utils');
@@ -22,7 +24,13 @@ const writeFileSpy = jest.mocked(utils.writeFile);
 const executeSpy = jest.mocked(utils.execute);
 const putSpy = jest.mocked(put);
 
+beforeEach(() => {
+  const { existsSync } = fs;
+  jest.spyOn(fs, 'existsSync').mockImplementation(file => file !== '/run/.containerenv' && existsSync(file));
+});
+
 afterEach(() => {
+  jest.restoreAllMocks();
   jest.resetAllMocks();
 });
 
