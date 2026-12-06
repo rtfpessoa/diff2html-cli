@@ -156,7 +156,7 @@ export async function setup(): Promise<Argv> {
   const currentYear = new Date().getFullYear();
 
   const argv = await yargs(hideBin(process.argv))
-    .usage('Usage: diff2html [options] -- [diff args]')
+    .usage('Usage: diff2html [options] [--] [diff args]')
     .option('style', {
       alias: 's',
       describe: 'Output style',
@@ -417,7 +417,7 @@ export async function setup(): Promise<Argv> {
       For more information, check out https://diff2html.xyz/
       For support, check out https://github.com/rtfpessoa/diff2html-cli`,
     )
-    .strict(true)
+    .strictOptions(true)
     .recommendCommands().argv;
 
   return {
