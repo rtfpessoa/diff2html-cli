@@ -13,7 +13,7 @@ jobs:
       - name: Get next version
         run: |
           NEXT_VERSION="$(docker run --rm --volume "${GITHUB_WORKSPACE}:/repo:ro" \
-            codacy/git-version /bin/git-version --folder=/repo --release-branch=master)"
+            codacy/git-version@sha256:9f533f4815c4cebdbc19083dea61c8e5e8ce989412c72b0351cc5480b7a48c36 /bin/git-version --folder=/repo --release-branch=master)"
           echo "Next version is ${NEXT_VERSION}"
           echo "${NEXT_VERSION}" > .version
           echo "version=${NEXT_VERSION}" >> "${GITHUB_ENV}"
