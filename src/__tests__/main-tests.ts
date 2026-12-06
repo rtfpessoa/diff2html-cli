@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'url';
+
 import { jest, expect } from '@jest/globals';
 
 import { Configuration, InputType } from '../types';
@@ -45,19 +47,28 @@ describe('cli', () => {
         drawFileList: true,
         matchWordsThreshold: 0.25,
         matching: 'none',
-        matchingMaxComparisons: 1000,
+        matchingMaxComparisons: 2500,
         maxLineLengthHighlight: 10000,
         maxLineSizeInBlockForComparison: 200,
         outputFormat: 'line-by-line',
         renderNothingWhenEmpty: false,
         colorScheme: 'auto',
+        wrapLines: false,
+        srcPrefix: undefined,
+        dstPrefix: undefined,
+        diffTooBigMessage: undefined,
       },
       {
         diffyType: undefined,
         fileContentToggle: true,
         formatType: 'html',
         highlightCode: true,
-        htmlWrapperTemplate: expect.stringContaining('diff2html-cli/template.html'),
+        highlightMultiline: true,
+        highlightLanguages: [],
+        stickyFileHeaders: true,
+        fileListToggle: true,
+        rawTemplates: [],
+        htmlWrapperTemplate: fileURLToPath(new URL('../../template.html', import.meta.url)),
         ignore: [],
         inputSource: 'file',
         outputDestinationFile: undefined,

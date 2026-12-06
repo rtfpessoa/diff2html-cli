@@ -25,6 +25,7 @@ const lineMatchings: Record<Argv['matching'], LineMatchingType> = {
 };
 
 export function parseArgv(argv: Argv): [Diff2HtmlConfig, Configuration] {
+  const { diffTooBigMessage } = argv;
   const diff2htmlOptions: Diff2HtmlConfig = {
     outputFormat: outputFormats[argv.style],
     diffStyle: diffStyles[argv.diffStyle],
@@ -38,6 +39,10 @@ export function parseArgv(argv: Argv): [Diff2HtmlConfig, Configuration] {
     maxLineSizeInBlockForComparison: argv.maxLineSizeInBlockForComparison,
     maxLineLengthHighlight: argv.maxLineLengthHighlight,
     colorScheme: argv.colorScheme,
+    wrapLines: argv.wrapLines,
+    srcPrefix: argv.srcPrefix,
+    dstPrefix: argv.dstPrefix,
+    diffTooBigMessage: diffTooBigMessage === undefined ? undefined : (): string => diffTooBigMessage,
   };
 
   const defaultPageTitle = 'Diff to HTML by rtfpessoa';
@@ -48,12 +53,17 @@ export function parseArgv(argv: Argv): [Diff2HtmlConfig, Configuration] {
     fileContentToggle: argv.fileContentToggle,
     synchronisedScroll: argv.synchronisedScroll,
     highlightCode: argv.highlightCode,
+    highlightMultiline: argv.highlightMultiline,
+    highlightLanguages: argv.highlightLanguage,
+    stickyFileHeaders: argv.stickyFileHeaders,
+    fileListToggle: argv.fileListToggle,
     formatType: argv.format,
     outputDestinationType: argv.output,
     outputDestinationFile: argv.file,
     inputSource: argv.input,
     diffyType: argv.diffy,
     htmlWrapperTemplate: argv.htmlWrapperTemplate || defaultWrapperTemplate,
+    rawTemplates: argv.rawTemplate,
     pageTitle: argv.title || defaultPageTitle,
     pageHeader: argv.title || defaultPageHeader,
     ignore: argv.ignore || [],

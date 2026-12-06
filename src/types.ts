@@ -12,12 +12,17 @@ export type Configuration = {
   synchronisedScroll: boolean;
   showFilesOpen: boolean;
   highlightCode: boolean;
+  highlightMultiline: boolean;
+  highlightLanguages: [string, string][];
+  stickyFileHeaders: boolean;
+  fileListToggle: boolean;
   formatType: FormatType;
   outputDestinationType: OutputType;
   outputDestinationFile?: string;
   inputSource: InputType;
   diffyType?: DiffyType;
   htmlWrapperTemplate: string;
+  rawTemplates: [string, string][];
   pageTitle: string;
   pageHeader: string;
   ignore: string[];

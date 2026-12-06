@@ -14,6 +14,7 @@ import * as log from './logger.js';
 import { Configuration, InputType, DiffyType } from './types.js';
 import * as utils from './utils.js';
 import { ColorSchemeType } from 'diff2html/lib/types.js';
+import { RawTemplates } from 'diff2html/lib/hoganjs-utils.js';
 
 const defaultArgs = ['-M', '-C', 'HEAD'];
 
@@ -90,8 +91,44 @@ function runGitDiff(gitArgsArr: string[], ignore: string[]): string {
   return utils.execute('git', gitDiffArgs);
 }
 
+const uiConfigPlaceholder = '/*diff2html-ui-config*/';
+const stickyFileHeadersPlaceholder = '//diff2html-stickyFileHeaders';
+
+/**
+ * Serializes a value as a JavaScript expression that is safe to inline in a `<script>` element.
+ */
+function toInlineScript(value: unknown): string {
+  return JSON.stringify(value).replaceAll('<', '\\u003c');
+}
+
+/**
+ * Builds the properties of the `Diff2HtmlUI` configuration object used by `highlightCode()`.
+ */
+function uiConfigProperties(config: Configuration): string {
+  const properties = [`highlightMultiline: ${toInlineScript(config.highlightMultiline)}`];
+  if (config.highlightLanguages.length > 0) {
+    properties.push(`highlightLanguages: new Map(${toInlineScript(config.highlightLanguages)})`);
+  }
+  return properties.join(', ');
+}
+
+/**
+ * Custom templates written before a placeholder existed keep working, but cannot apply what it controls.
+ * Warn only when that changes the result the user asked for.
+ */
+function warnAboutMissingPlaceholders(template: string, config: Configuration): void {
+  const missingUiConfig = !template.includes(uiConfigPlaceholder);
+  if (missingUiConfig && !config.highlightMultiline) {
+    log.warn(`The HTML template has no '${uiConfigPlaceholder}' placeholder, so --no-highlightMultiline is ignored.`);
+  }
+  if (missingUiConfig && config.highlightLanguages.length > 0) {
+    log.warn(`The HTML template has no '${uiConfigPlaceholder}' placeholder, so --highlightLanguage is ignored.`);
+  }
+}
+
 function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme?: ColorSchemeType): string {
   const template = utils.readFile(config.htmlWrapperTemplate);
+  warnAboutMissingPlaceholders(template, config);
 
   const diff2htmlPath = path.join(path.dirname(require.resolve('diff2html')), '..');
 
@@ -118,9 +155,10 @@ function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme
       replaceValue: `${baseStyle}\n${gitHubTheme}\n<style>\n${cssContent}\n</style>`,
     },
     { searchValue: '<!--diff2html-js-ui-->', replaceValue: `<script>\n${jsUiContent}\n</script>` },
+    { searchValue: uiConfigPlaceholder, replaceValue: uiConfigProperties(config) },
     {
       searchValue: '//diff2html-fileListToggle',
-      replaceValue: `diff2htmlUi.fileListToggle(${config.showFilesOpen});`,
+      replaceValue: config.fileListToggle ? `diff2htmlUi.fileListToggle(${config.showFilesOpen});` : '',
     },
     {
       searchValue: '//diff2html-fileContentToggle',
@@ -133,6 +171,10 @@ function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme
     {
       searchValue: '//diff2html-highlightCode',
       replaceValue: config.highlightCode ? `diff2htmlUi.highlightCode();` : '',
+    },
+    {
+      searchValue: stickyFileHeadersPlaceholder,
+      replaceValue: config.stickyFileHeaders ? `diff2htmlUi.stickyFileHeaders();` : '',
     },
     { searchValue: '<!--diff2html-header-->', replaceValue: pageHeader },
     { searchValue: '<!--diff2html-diff-->', replaceValue: diffHTMLContent },
@@ -162,17 +204,32 @@ export async function getInput(inputType: InputType, inputArgs: string[], ignore
   }
 }
 
+function readRawTemplates(templates: [string, string][]): RawTemplates | undefined {
+  if (templates.length === 0) return undefined;
+
+  return Object.fromEntries(
+    templates.map(([name, templatePath]) => {
+      if (!fs.existsSync(templatePath)) {
+        process.exitCode = 4;
+        throw new Error(`Raw template '${name}' ('${templatePath}') not found!`);
+      }
+      return [name, utils.readFile(templatePath)];
+    }),
+  );
+}
+
 export function getOutput(options: Diff2HtmlConfig, config: Configuration, input: string): string {
   if (config.htmlWrapperTemplate && !fs.existsSync(config.htmlWrapperTemplate)) {
     process.exitCode = 4;
     throw new Error(`Template ('${config.htmlWrapperTemplate}') not found!`);
   }
 
+  const rawTemplates = readRawTemplates(config.rawTemplates);
   const diffJson = parse(input, options);
 
   switch (config.formatType) {
     case 'html': {
-      const htmlContent = html(diffJson, { ...options });
+      const htmlContent = html(diffJson, { ...options, ...(rawTemplates && { rawTemplates }) });
       return prepareHTML(htmlContent, config, options.colorScheme);
     }
     case 'json': {

@@ -16,11 +16,12 @@
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         const targetElement = document.getElementById('diff');
-        const diff2htmlUi = new Diff2HtmlUI(targetElement);
+        const diff2htmlUi = new Diff2HtmlUI(targetElement, undefined, {/*diff2html-ui-config*/});
         //diff2html-fileListToggle
         //diff2html-fileContentToggle
         //diff2html-synchronisedScroll
         //diff2html-highlightCode
+        //diff2html-stickyFileHeaders
       });
     </script>
   </head>
