@@ -122,6 +122,7 @@ describe('diff2html CLI', () => {
       [['--not-an-option'], 'Unknown argument'],
       [['--highlightLanguage', 'tpl'], "Invalid --highlightLanguage value 'tpl', expected <extension>=<language>"],
       [['--rawTemplate', '=x.mustache'], "Invalid --rawTemplate value '=x.mustache', expected <template name>=<file>"],
+      [['--rawTemplate', 'tag-file-chnged=x.mustache'], "Unknown --rawTemplate name 'tag-file-chnged'"],
     ])('should reject %j with exit code 1', (args, message) => {
       const result = run(['-i', 'file', ...args, '--', fixturePath('mixed.diff')]);
 

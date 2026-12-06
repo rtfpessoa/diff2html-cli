@@ -4,6 +4,7 @@ import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { defaultDiff2HtmlConfig } from 'diff2html';
 import { ColorSchemeType, OutputFormatType } from 'diff2html/lib/types.js';
+import { defaultTemplates } from 'diff2html/lib/diff2html-templates.js';
 import { defaultDiff2HtmlUIConfig } from 'diff2html/lib/ui/js/diff2html-ui-base.js';
 
 import {
@@ -129,6 +130,15 @@ export function parseKeyValuePairs(option: string, format: string): (values: unk
     });
 }
 
+function parseRawTemplates(values: unknown[]): [string, string][] {
+  const templates = parseKeyValuePairs('rawTemplate', '<template name>=<file>')(values);
+  const unknown = templates.find(([name]) => !Object.hasOwn(defaultTemplates, name));
+  if (unknown) {
+    throw new Error(`Unknown --rawTemplate name '${unknown[0]}', see the diff2html templates folder for valid names`);
+  }
+  return templates;
+}
+
 /**
  * The CLI's own version. yargs would otherwise look for a package.json from the invoked path, which for an
  * installed CLI is the `node_modules/.bin` link inside another project.
@@ -237,7 +247,7 @@ export async function setup(): Promise<Argv> {
       string: true,
       default: defaults.rawTemplate,
       defaultDescription: 'none',
-      coerce: parseKeyValuePairs('rawTemplate', '<template name>=<file>'),
+      coerce: parseRawTemplates,
     })
     .group(
       [

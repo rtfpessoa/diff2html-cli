@@ -153,7 +153,7 @@ describe('yargs', () => {
         ['tag-file-changed', 'a.mustache'],
         ['generic-line', 'dir/x=y.mustache'],
       ]);
-      expect((await parse('--rt', 'a=b')).rawTemplate).toStrictEqual([['a', 'b']]);
+      expect((await parse('--rt', 'generic-line=b')).rawTemplate).toStrictEqual([['generic-line', 'b']]);
     });
 
     test.each(['tpl', '=html', 'tpl='])('should reject the malformed pair `%s`', value => {
