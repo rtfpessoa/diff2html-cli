@@ -82,7 +82,9 @@ argument replaces these defaults, so `diff2html -- -M` compares the working tree
 
 Arguments that do not start with `-`, such as a revision or a file for `-i file`, also work without `--`
 (`diff2html HEAD~1`, `diff2html -i file my.diff`). Git flags that start with `-` need `--` in front of them so they are
-not read as diff2html options. PowerShell drops a bare `--`, so quote it there: `diff2html '--' -M HEAD~1`.
+not read as diff2html options. PowerShell drops a bare `--`, so quote it there: `diff2html '--' -M HEAD~1`. Options that
+take a list (`--ig`, `--hl`, `--rt`) use every following argument, so put revisions before them or after `--`. To give
+git its own `--` before paths, use the leading form: `diff2html -- HEAD~1 -- src`.
 
 Rendering and page options default to the [diff2html](https://github.com/rtfpessoa/diff2html#diff2html-configuration)
 defaults, except `--colorScheme`, which defaults to `auto` so the page follows the system light or dark preference.
