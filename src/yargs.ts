@@ -399,6 +399,8 @@ export async function setup(): Promise<Argv> {
       'diff last commit, line by line, word comparison between lines,' +
         'previewed in the browser and input from git diff command',
     )
+    .example('diff2html', 'diff every change since the last commit, running git diff -M -C HEAD')
+    .example('diff2html -- -M', 'only the changes not staged yet; git arguments replace the -M -C HEAD defaults')
     .example('diff2html -i file -- my-file-diff.diff', 'reading the input from a file')
     .example('diff2html -f json -o stdout -- -M HEAD~1', 'print json format to stdout')
     .example('diff2html -F my-pretty-diff.html -- -M HEAD~1', 'print to file')
