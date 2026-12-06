@@ -4,9 +4,9 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+
 jobs:
   test-and-publish:
     uses: ./.github/workflows/test-and-publish.yml
-    with:
-      environment: dev
-    secrets: inherit

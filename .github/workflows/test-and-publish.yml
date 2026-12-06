@@ -2,10 +2,6 @@ name: test-and-publish
 
 on:
   workflow_call:
-    inputs:
-      environment:
-        required: true
-        type: string
 
 jobs:
   version:
@@ -67,74 +63,74 @@ jobs:
         run: yarn run validate
 
   publish:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    needs: [build]
-    environment: ${{ inputs.environment }}
+    needs: [version, build]
+    environment: production
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install locked dependencies and validate
+        run: |
+          yarn install --frozen-lockfile
+          yarn run validate
       - name: Download versions
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: versions
-          path: .
-      - name: Store version
-        run: echo "version=$(cat .version)" >> $GITHUB_ENV
-      - name: Configure Git
+      - name: Stamp package version
+        id: release
         run: |
-          git config user.email "gh-actions@users.noreply.github.com"
-          git config user.name "GitHub Actions"
-      - name: Tag commit
-        uses: tvdias/github-tagger@v0.0.1
-        with:
-          repo-token: '${{ secrets.GITHUB_TOKEN }}'
-          tag: '${{ env.version }}'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-      - name: Configure Yarn version
+          version=$(<.version)
+          tag=$(<.tag)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $tag == latest ]]
+          # The tree was already validated. Skip the preversion hook and Git tagging here.
+          npm --ignore-scripts version --no-git-tag-version "$version"
+          { printf 'version=%s\n' "$version"; printf 'tag=%s\n' "$tag"; } >> "$GITHUB_OUTPUT"
+      - name: Check release tag is still unused
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
-          rm -f .npmrc
-          touch .npmrc
-          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
-          echo "registry=https://registry.npmjs.org/" >> .npmrc
-          echo "access=public" >> .npmrc
-          echo "save-exact=true" >> .npmrc
-          yarn config set version-tag-prefix ""
-          yarn config set version-git-message "Release version %s"
-      - name: Version package
-        run: |
-          # Update version in packages to publish
-          yarn version --non-interactive --new-version $(cat .version)
-      - name: Publish to NPM
-        run: yarn publish --tag $(cat .tag) --non-interactive --new-version $(cat .version)
-      - name: Configure Yarn version
+          ref="refs/tags/$RELEASE_VERSION"
+          refs=$(git ls-remote --refs origin "$ref") || exit 1
+          if awk -v ref="$ref" '$2 == ref { found = 1 } END { exit !found }' <<< "$refs"; then
+            printf 'Release tag already exists: %s\n' "$ref" >&2
+            exit 1
+          fi
+      - name: Publish to npm with trusted publishing
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          rm -f .npmrc
-          touch .npmrc
-          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
-          echo "@rtfpessoa:registry=https://npm.pkg.github.com/" >> .npmrc
-          echo "access=public" >> .npmrc
-          echo "save-exact=true" >> .npmrc
-          yarn config set version-tag-prefix ""
-          yarn config set version-git-message "Release version %s"
-      - name: Version package
+          # Trusted publishing needs an OIDC-capable npm CLI; Yarn 1 cannot publish this way.
+          npm_cli=(npm)
+          if [[ $(npm --version) != 12.2.3 ]]; then
+            npm_cli=(npm exec --yes --package=npm@12.2.3 -- npm)
+          fi
+          [[ $("${npm_cli[@]}" --version) == 12.2.3 ]]
+          "${npm_cli[@]}" publish --registry https://registry.npmjs.org/ --access public --tag "$RELEASE_TAG"
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          # Update version in packages to publish
-          yarn version --non-interactive --new-version $(cat .version)
-      - name: Publish to GPR
+          config=$(mktemp "$RUNNER_TEMP/diff2html-cli-gpr.XXXXXX")
+          trap 'rm -f "$config"' EXIT
+          printf '%s\n' "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > "$config"
+          npm pkg set 'name=@rtfpessoa/diff2html-cli'
+          npm publish --userconfig "$config" --registry https://npm.pkg.github.com/ --access public --tag "$RELEASE_TAG"
+      - name: Tag published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
-          # HACK: Override npm package name to be able to publish in GitHub
-          sed -i 's/^  "name":.*/  "name": "@rtfpessoa\/diff2html-cli",/g' package.json
-          echo "Going to publish version $(cat .version) to GitHub"
-          yarn publish --tag $(cat .tag) --non-interactive --new-version $(cat .version)
-          # HACK: Restore npm package name
-          sed -i 's/^  "name":.*/  "name": "diff2html-cli",/g' package.json
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            --field "ref=refs/tags/$RELEASE_VERSION" --field "sha=$GITHUB_SHA"
