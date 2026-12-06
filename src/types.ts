@@ -16,6 +16,8 @@ export type Configuration = {
   highlightLanguages: [string, string][];
   stickyFileHeaders: boolean;
   fileListToggle: boolean;
+  fileViewer: boolean;
+  maxFileDiffLines?: number;
   formatType: FormatType;
   outputDestinationType: OutputType;
   outputDestinationFile?: string;

@@ -28,6 +28,9 @@ export type Argv = {
   stickyFileHeaders: boolean;
   fileListToggle: boolean;
   wrapLines: boolean;
+  showInvisibles: boolean;
+  fileViewer: boolean;
+  maxFileDiffLines?: number;
   diffStyle: DiffStyleType;
   summary: SummaryType;
   matching: LineMatchingType;
@@ -75,6 +78,9 @@ export const defaults = {
   stickyFileHeaders: defaultDiff2HtmlUIConfig.stickyFileHeaders,
   fileListToggle: defaultDiff2HtmlUIConfig.fileListToggle,
   wrapLines: defaultDiff2HtmlConfig.wrapLines,
+  showInvisibles: defaultDiff2HtmlConfig.showInvisibles,
+  // The file viewer is an opt-in diff2html UI mode; the default page renders every file.
+  fileViewer: false,
   summary: defaultSummary(),
   diffStyle: defaultDiff2HtmlConfig.diffStyle,
   matching: defaultDiff2HtmlConfig.matching,
@@ -140,6 +146,16 @@ function parseRawTemplates(values: unknown[]): [string, string][] {
 }
 
 /**
+ * Validates --maxFileDiffLines here, so a bad value fails the CLI instead of throwing a RangeError in the page.
+ */
+export function parseMaxFileDiffLines(value: number): number {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new Error(`Invalid --maxFileDiffLines value '${value}', expected a nonnegative integer`);
+  }
+  return value;
+}
+
+/**
  * The CLI's own version. yargs would otherwise look for a package.json from the invoked path, which for an
  * installed CLI is the `node_modules/.bin` link inside another project.
  */
@@ -176,6 +192,12 @@ export async function setup(): Promise<Argv> {
       describe: 'Wrap long lines instead of scrolling horizontally',
       type: 'boolean',
       default: defaults.wrapLines,
+    })
+    .option('showInvisibles', {
+      alias: 'si',
+      describe: 'Mark invisible characters such as carriage returns and control characters',
+      type: 'boolean',
+      default: defaults.showInvisibles,
     })
     .option('matching', {
       alias: 'lm',
@@ -254,6 +276,7 @@ export async function setup(): Promise<Argv> {
         'style',
         'diffStyle',
         'wrapLines',
+        'showInvisibles',
         'matching',
         'matchWordsThreshold',
         'matchingMaxComparisons',
@@ -326,6 +349,18 @@ export async function setup(): Promise<Argv> {
       defaultDescription: 'none',
       coerce: parseKeyValuePairs('highlightLanguage', '<extension>=<language>'),
     })
+    .option('fileViewer', {
+      alias: 'fv',
+      describe: 'Show one file at a time, picked from a file list, rendering it in the browser',
+      type: 'boolean',
+      default: defaults.fileViewer,
+    })
+    .option('maxFileDiffLines', {
+      describe: 'Ask before rendering a file with more diff lines than this in the file viewer',
+      nargs: 1,
+      type: 'number',
+      coerce: parseMaxFileDiffLines,
+    })
     .option('title', {
       alias: 't',
       describe: 'Page title for HTML output',
@@ -349,6 +384,8 @@ export async function setup(): Promise<Argv> {
         'highlightCode',
         'highlightMultiline',
         'highlightLanguage',
+        'fileViewer',
+        'maxFileDiffLines',
         'title',
         'htmlWrapperTemplate',
       ],

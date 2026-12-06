@@ -63,6 +63,7 @@ describe('getOutput', () => {
     test('should apply the default page behavior', () => {
       expect(pageScript(render({}))).toBe(`document.addEventListener('DOMContentLoaded', () => {
         const targetElement = document.getElementById('diff');
+        ${''}
         const diff2htmlUi = new Diff2HtmlUI(targetElement, undefined, {highlightMultiline: true});
         diff2htmlUi.fileListToggle(false);
         diff2htmlUi.fileContentToggle();
@@ -127,6 +128,93 @@ describe('getOutput', () => {
         'class="d2h-files-diff d2h-wrap-lines"',
       );
       expect(render({}, fixture('long-lines.diff'))).not.toContain('class="d2h-file-diff d2h-wrap-lines"');
+    });
+
+    describe('--showInvisibles', () => {
+      const controlCharacters = '--- a/notes.txt\n+++ b/notes.txt\n@@ -1 +1 @@\n-te\u0000xt\r\n+text\n';
+
+      test('should mark control characters and a changed line ending', () => {
+        const body = diffBody(render({ showInvisibles: true }, controlCharacters));
+
+        expect(body).toContain('<span class="d2h-invisible">␀</span>');
+        expect(body).toContain('<span class="d2h-invisible">␍</span>');
+      });
+
+      test('should leave them unmarked by default', () => {
+        expect(diffBody(render({}, controlCharacters))).not.toContain('d2h-invisible');
+      });
+    });
+
+    describe('--fileViewer', () => {
+      const viewerCall = (html: string): string => {
+        const match = /Diff2HtmlUI\.mountFileViewer\(targetElement, (.*)\);\s*return;/s.exec(pageScript(html));
+        if (match === null) throw new Error('File viewer call not found');
+        return match[1];
+      };
+
+      test('should mount the file viewer with the parsed diff instead of rendering every file', () => {
+        const html = render({ fileViewer: true });
+
+        expect(diffBody(html).trim()).toBe('');
+        expect(viewerCall(html)).toContain('"newName":"renamed.txt"');
+        expect(html).not.toMatch(/<!--diff2html-|\/\/diff2html-|\/\*diff2html-/);
+      });
+
+      test('should not mount the file viewer by default', () => {
+        expect(pageScript(render({}))).not.toContain('mountFileViewer');
+      });
+
+      test('should pass the rendering and page options to the viewer', () => {
+        const call = viewerCall(
+          render({
+            fileViewer: true,
+            style: 'side',
+            colorScheme: 'dark' as Argv['colorScheme'],
+            showInvisibles: true,
+            wrapLines: true,
+            highlightCode: false,
+            stickyFileHeaders: false,
+            maxFileDiffLines: 500,
+            diffTooBigMessage: 'Too big',
+            highlightLanguage: [['tpl', 'html']],
+          }),
+        );
+
+        for (const expected of [
+          '"outputFormat":"side-by-side"',
+          '"colorScheme":"dark"',
+          '"showInvisibles":true',
+          '"wrapLines":true',
+          '"highlight":false',
+          '"stickyFileHeaders":false',
+          '"maxFileDiffLines":500',
+          'diffTooBigMessage: () => "Too big"',
+          'highlightLanguages: new Map([["tpl","html"]])',
+        ]) {
+          expect(call).toContain(expected);
+        }
+      });
+
+      test('should embed --rawTemplate contents and escape script endings in the diff', () => {
+        const templatePath = join(workDir, 'viewer-tag.mustache');
+        writeFileSync(templatePath, '<span class="custom-tag">EDITED</span>');
+        const input = '--- a/x.js\n+++ b/x.js\n@@ -1 +1 @@\n-a\n+"</script><script>alert(1)"\n';
+
+        const html = render({ fileViewer: true, rawTemplate: [['tag-file-changed', templatePath]] }, input);
+
+        expect(viewerCall(html)).toContain(
+          '"tag-file-changed":"\\u003cspan class=\\"custom-tag\\">EDITED\\u003c/span>"',
+        );
+        expect(pageScript(html)).not.toContain('</script>');
+      });
+
+      test('should warn that --maxFileDiffLines needs --fileViewer', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+        render({ maxFileDiffLines: 10 });
+
+        expect(warn).toHaveBeenCalledWith('--maxFileDiffLines only applies with --fileViewer, so it is ignored.');
+      });
     });
 
     test('should hide the files summary', () => {
@@ -219,6 +307,18 @@ const diff2htmlUi = new Diff2HtmlUI(document.getElementById('diff'));
         expect(warn).toHaveBeenCalledWith(
           "The HTML template has no '/*diff2html-ui-config*/' placeholder, so --no-highlightMultiline is ignored.",
         );
+      });
+
+      test('should warn and render every file when --fileViewer cannot be applied', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const html = render({ htmlWrapperTemplate: templatePath, fileViewer: true });
+
+        expect(warn).toHaveBeenCalledWith(
+          "The HTML template has no '//diff2html-fileViewer' placeholder, so --fileViewer is ignored.",
+        );
+        expect(html).toContain('d2h-file-wrapper');
+        expect(pageScript(html)).not.toContain('mountFileViewer');
       });
 
       test('should warn when --highlightLanguage cannot be applied', () => {

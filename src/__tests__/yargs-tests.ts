@@ -4,7 +4,7 @@ import { defaultDiff2HtmlUIConfig } from 'diff2html/lib/ui/js/diff2html-ui-base.
 
 import { readFileSync } from 'fs';
 
-import { Argv, cliVersion, defaults, parseKeyValuePairs, setup } from '../yargs';
+import { Argv, cliVersion, defaults, parseKeyValuePairs, parseMaxFileDiffLines, setup } from '../yargs';
 
 async function parse(...args: string[]): Promise<Argv> {
   process.argv = ['node', 'diff2html.js', ...args];
@@ -23,6 +23,7 @@ describe('yargs', () => {
         maxLineLengthHighlight: defaultDiff2HtmlConfig.maxLineLengthHighlight,
         renderNothingWhenEmpty: defaultDiff2HtmlConfig.renderNothingWhenEmpty,
         wrapLines: defaultDiff2HtmlConfig.wrapLines,
+        showInvisibles: defaultDiff2HtmlConfig.showInvisibles,
       });
       expect(defaults.style).toBe(defaultDiff2HtmlConfig.outputFormat === 'side-by-side' ? 'side' : 'line');
       expect(defaults.summary).toBe('closed');
@@ -62,6 +63,11 @@ describe('yargs', () => {
       expect(argv.file).toBeUndefined();
       expect(argv.htmlWrapperTemplate).toBeUndefined();
       expect(argv.title).toBeUndefined();
+      expect(argv.maxFileDiffLines).toBeUndefined();
+    });
+
+    test('should keep the file viewer off by default', () => {
+      expect(defaults.fileViewer).toBe(false);
     });
   });
 
@@ -96,6 +102,8 @@ describe('yargs', () => {
       ['diffTooBigMessage', 'Too big', 'Too big'],
       ['srcPrefix', 'SRC/', 'SRC/'],
       ['dstPrefix', 'DST/', 'DST/'],
+      ['maxFileDiffLines', '5000', 5000],
+      ['maxFileDiffLines', '0', 0],
     ])('should parse --%s', async (key, value, expected) => {
       expect((await parse(`--${key}`, value))[key as keyof Argv]).toStrictEqual(expected);
     });
@@ -113,6 +121,8 @@ describe('yargs', () => {
       ['stickyFileHeaders', true],
       ['fileListToggle', true],
       ['renderNothingWhenEmpty', false],
+      ['showInvisibles', false],
+      ['fileViewer', false],
     ])('should parse --%s in every form', async (key, byDefault) => {
       expect(await value(key)).toBe(byDefault);
       expect(await value(key, `--${key}`)).toBe(true);
@@ -129,10 +139,20 @@ describe('yargs', () => {
       ['highlightMultiline', 'hm'],
       ['stickyFileHeaders', 'sfh'],
       ['fileListToggle', 'flt'],
+      ['showInvisibles', 'si'],
+      ['fileViewer', 'fv'],
     ])('should parse --%s from its alias --%s', async (key, alias) => {
       expect(await value(key, `--${alias}`)).toBe(true);
       expect(await value(key, `--${alias}`, 'false')).toBe(false);
       expect(await value(key, `--no-${alias}`)).toBe(false);
+    });
+  });
+
+  describe('--maxFileDiffLines', () => {
+    test.each(['-1', '1.5', 'many', String(Number.MAX_SAFE_INTEGER + 2)])('should reject %s', value => {
+      expect(() => parseMaxFileDiffLines(Number(value))).toThrow(
+        `Invalid --maxFileDiffLines value '${Number(value)}', expected a nonnegative integer`,
+      );
     });
   });
 

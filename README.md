@@ -97,6 +97,7 @@ Boolean options accept `--option`, `--option true`, `--option false` and `--no-o
 | -s    | --style                           | Output style                                                                                        | `line`, `side`           | `line`  |
 | -d    | --diffStyle                       | Diff style                                                                                          | `word`, `char`           | `word`  |
 | --wl  | --wrapLines                       | Wrap long lines instead of scrolling horizontally                                                   | `true`, `false`          | `false` |
+| --si  | --showInvisibles                  | Mark invisible characters such as carriage returns and control characters                           | `true`, `false`          | `false` |
 | --lm  | --matching                        | Diff line matching type                                                                             | `lines`, `words`, `none` | `none`  |
 | --lmt | --matchWordsThreshold             | Diff line matching word threshold                                                                   | `[number]`               | `0.25`  |
 | --lmm | --matchingMaxComparisons          | Diff line matching maximum line comparisons of a block of changes                                   | `[number]`               | `2500`  |
@@ -123,6 +124,8 @@ Boolean options accept `--option`, `--option true`, `--option false` and `--no-o
 | --hc  | --highlightCode       | Highlight code                                                                         | `true`, `false`            | `true`   |
 | --hm  | --highlightMultiline  | Highlight whole hunks so multi-line comments and strings keep their colors             | `true`, `false`            | `true`   |
 | --hl  | --highlightLanguage   | Highlight files with an extension as a language: `<extension>=<language>` [1] [2]      | `[string]`                 |          |
+| --fv  | --fileViewer          | Show one file at a time, picked from a file list, rendering it in the browser [3]      | `true`, `false`            | `false`  |
+|       | --maxFileDiffLines    | Ask before rendering a file with more diff lines than this in the file viewer          | `[number]`                 |          |
 | -t    | --title               | Page title and header (HTML) for `html` output                                         | `[string]`                 |          |
 | --hwt | --htmlWrapperTemplate | Path to custom template to be rendered when using the `html` output format             | `[string]`                 |          |
 
@@ -142,6 +145,9 @@ Boolean options accept `--option`, `--option true`, `--option false` and `--no-o
 [1] Repeat the option, or list several values after it, to set more than one.
 
 [2] The page uses the diff2html bundle with the most common highlight.js languages, so `<language>` must be one of them.
+
+[3] The page embeds the parsed diff and renders only the selected file, so it stays fast on large diffs. `--summary` and
+`--fileListToggle` do not apply, since the viewer always shows its own file list.
 
 [templates]: https://github.com/rtfpessoa/diff2html/tree/master/src/templates
 
@@ -172,6 +178,7 @@ they are here:
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const targetElement = document.getElementById('diff');
+    //diff2html-fileViewer
     const diff2htmlUi = new Diff2HtmlUI(targetElement, undefined, {/*diff2html-ui-config*/});
     //diff2html-fileListToggle
     //diff2html-fileContentToggle
@@ -193,7 +200,8 @@ they are here:
 `<!--diff2html-css-->` also adds the highlight.js theme for the selected color scheme. `<!--diff2html-title-->` and
 `<!--diff2html-header-->` are replaced by the page title. Templates written for earlier versions, without
 `{/*diff2html-ui-config*/}` and `//diff2html-stickyFileHeaders`, keep working: headers are not sticky and the CLI warns
-when `--no-highlightMultiline` or `--highlightLanguage` cannot be applied.
+when `--no-highlightMultiline` or `--highlightLanguage` cannot be applied. Without `//diff2html-fileViewer`, the CLI
+warns and renders every file when `--fileViewer` is given.
 
 ### Examples
 
@@ -250,6 +258,14 @@ when `--no-highlightMultiline` or `--highlightLanguage` cannot be applied.
 
 - render the "changed" tag of each file with your own template
 
+`diff2html --fv -- -M HEAD~1`
+
+- show one file at a time, which keeps the page fast for large diffs
+
+`diff2html --si -- -M HEAD~1`
+
+- show carriage returns and other control characters, for example when only line endings changed
+
 _NOTE_: notice the `--` in the examples
 
 ### Upgrading to 6.0
@@ -269,7 +285,7 @@ your changes following the guidelines described in `CONTRIBUTING.md`. I will try
 
 ## Developing
 
-Development needs Node.js 22.22.1 or newer (required by the lint and test tooling) and Yarn 1. `yarn run validate`
+Development needs Node.js 22.22.2 or newer (required by the lint and test tooling) and Yarn 1. `yarn run validate`
 checks formatting and lint, builds and runs all tests, including end-to-end tests of the built CLI.
 
 Make some changes, `yarn build` and then `./bin/diff2html.js` 😉
