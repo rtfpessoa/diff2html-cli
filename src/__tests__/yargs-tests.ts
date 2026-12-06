@@ -2,7 +2,9 @@ import { describe, expect, test } from '@jest/globals';
 import { defaultDiff2HtmlConfig } from 'diff2html';
 import { defaultDiff2HtmlUIConfig } from 'diff2html/lib/ui/js/diff2html-ui-base.js';
 
-import { Argv, defaults, parseKeyValuePairs, setup } from '../yargs';
+import { readFileSync } from 'fs';
+
+import { Argv, cliVersion, defaults, parseKeyValuePairs, setup } from '../yargs';
 
 async function parse(...args: string[]): Promise<Argv> {
   process.argv = ['node', 'diff2html.js', ...args];
@@ -158,6 +160,16 @@ describe('yargs', () => {
       expect(() => parseKeyValuePairs('highlightLanguage', '<extension>=<language>')([value])).toThrow(
         `Invalid --highlightLanguage value '${value}', expected <extension>=<language>`,
       );
+    });
+  });
+
+  describe('version', () => {
+    // yargs 18 would read the package.json above the node_modules folder that holds yargs, which is the
+    // consumer's project when the CLI is installed as a dependency.
+    test('should report the version of the CLI package', () => {
+      const packageJson = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+
+      expect(cliVersion()).toBe(packageJson.version);
     });
   });
 

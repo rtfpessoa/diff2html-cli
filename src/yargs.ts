@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { defaultDiff2HtmlConfig } from 'diff2html';
@@ -125,6 +127,15 @@ export function parseKeyValuePairs(option: string, format: string): (values: unk
       }
       return [text.slice(0, separator), text.slice(separator + 1)];
     });
+}
+
+/**
+ * The CLI's own version. yargs would otherwise look for a package.json from the invoked path, which for an
+ * installed CLI is the `node_modules/.bin` link inside another project.
+ */
+export function cliVersion(): string {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  return packageJson.version;
 }
 
 const renderingGroup = 'Diff rendering:';
@@ -387,7 +398,7 @@ export async function setup(): Promise<Argv> {
     .help()
     .alias('help', 'h')
     .alias('help', '?')
-    .version()
+    .version(cliVersion())
     .alias('version', 'v')
     .epilog(
       `© 2014-${currentYear} rtfpessoa

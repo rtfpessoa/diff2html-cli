@@ -65,8 +65,6 @@
   "bin": {
     "diff2html": "./bin/diff2html.js"
   },
-  "main": "./lib/diff2html.js",
-  "types": "./lib/diff2html.d.ts",
   "lint-staged": {
     "**/*.+(js|jsx|ts|tsx|json)": [
       "prettier --write",
