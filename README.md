@@ -73,12 +73,18 @@ npm install -g diff2html-cli
 
 ## Usage
 
-Usage: diff2html [ flags and/or options ] -- [git diff passthrough flags and options]
+Usage: diff2html [ flags and/or options ] [--] [git diff passthrough flags and options]
 
 With `-i command` (the default), the CLI runs `git diff` with the arguments after `--`. Without any, it runs
 `git diff -M -C HEAD`: every change since the last commit, staged or not, with rename and copy detection. Passing any
 argument replaces these defaults, so `diff2html -- -M` compares the working tree with the index (plain `git diff`) and
 `diff2html -- --cached` shows only staged changes.
+
+Arguments that do not start with `-`, such as a revision or a file for `-i file`, also work without `--`
+(`diff2html HEAD~1`, `diff2html -i file my.diff`). Git flags that start with `-` need `--` in front of them so they are
+not read as diff2html options. PowerShell drops a bare `--`, so quote it there: `diff2html '--' -M HEAD~1`. Options that
+take a list (`--ig`, `--hl`, `--rt`) use every following argument, so put revisions before them or after `--`. To give
+git its own `--` before paths, use the leading form: `diff2html -- HEAD~1 -- src`.
 
 Rendering and page options default to the [diff2html](https://github.com/rtfpessoa/diff2html#diff2html-configuration)
 defaults, except `--colorScheme`, which defaults to `auto` so the page follows the system light or dark preference.
@@ -145,6 +151,10 @@ Boolean options accept `--option`, `--option true`, `--option false` and `--no-o
 - :dizzy_face: 1: Generic Error, including invalid arguments
 - :cold_sweat: 3: Input diff is empty
 - :cop: 4: Value of `--hwt | --htmlWrapperTemplate`, or a file given to `--rt | --rawTemplate`, is not a valid file
+
+With `--renderNothingWhenEmpty`, an empty diff is not an error: the page is still written, without any files, and the
+exit code is 0. Without it, an empty diff writes nothing and exits with 3, which scripts can use to detect "no
+differences".
 
 ### Custom HTML wrapper template
 

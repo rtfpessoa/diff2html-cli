@@ -93,7 +93,7 @@ describe('diff2html CLI', () => {
       const result = run([flag]);
 
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain('Usage: diff2html [options] -- [diff args]');
+      expect(result.stdout).toContain('Usage: diff2html [options] [--] [diff args]');
       for (const group of ['Diff rendering:', 'HTML page:', 'Input and output:']) {
         expect(result.stdout).toContain(group);
       }
@@ -135,6 +135,14 @@ describe('diff2html CLI', () => {
   describe('input', () => {
     test('should read a diff file', () => {
       expect(diffBody(render([]))).toContain('renamed.txt');
+    });
+
+    test('should read a diff file given without `--`, as PowerShell passes it', () => {
+      const result = run(['-i', 'file', '-o', 'stdout', fixturePath('mixed.diff')]);
+
+      expect(result.stderr).toBe('');
+      expect(result.status).toBe(0);
+      expect(diffBody(result.stdout)).toContain('renamed.txt');
     });
 
     test('should read the diff from stdin', () => {

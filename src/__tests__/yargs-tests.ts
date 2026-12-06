@@ -180,6 +180,19 @@ describe('yargs', () => {
       expect(argv.extraArguments).toStrictEqual(['-M', 'HEAD~1', '--', 'src']);
     });
 
+    test('should keep arguments without `--` for the diff command when a shell drops it', async () => {
+      const argv = await parse('-i', 'file', 'patch.diff');
+
+      expect(argv.extraArguments).toStrictEqual(['patch.diff']);
+    });
+
+    test('should keep arguments before and after `--` in order', async () => {
+      const argv = await parse('-s', 'side', 'HEAD~1', '--', '-M');
+
+      expect(argv.style).toBe('side');
+      expect(argv.extraArguments).toStrictEqual(['HEAD~1', '-M']);
+    });
+
     test('should parse several files to ignore', async () => {
       const argv = await parse('--ig', 'package-lock.json', 'yarn.lock');
 
