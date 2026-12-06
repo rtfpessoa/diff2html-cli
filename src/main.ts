@@ -29,7 +29,7 @@ export async function main(): Promise<void> {
     } else {
       switch (configuration.outputDestinationType) {
         case 'preview':
-          return cli.preview(output, configuration.formatType);
+          return await cli.preview(output, configuration.formatType);
 
         case 'stdout':
           return log.print(output);

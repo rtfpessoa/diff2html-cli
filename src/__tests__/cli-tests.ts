@@ -18,6 +18,12 @@ jest.unstable_mockModule('../http-utils', async () => ({
   put: putSpy,
 }));
 
+const openSpy: jest.Mock<(target: string, options?: object) => Promise<unknown>> = jest.fn();
+jest.unstable_mockModule('open', async () => ({ default: openSpy }));
+
+const clipboardWriteSpy: jest.Mock<(text: string) => Promise<void>> = jest.fn();
+jest.unstable_mockModule('clipboardy', async () => ({ default: { write: clipboardWriteSpy } }));
+
 beforeEach(async () => {
   cli = await import('../cli');
 });
@@ -115,12 +121,21 @@ describe('cli', () => {
   });
 
   describe('preview', () => {
-    test('should call `utils.writeFile`', async () => {
+    test('should write the output to a temporary file and open it', async () => {
       writeFileSpy.mockReturnValue();
+      openSpy.mockResolvedValue(undefined);
 
-      cli.preview('a', 'b');
+      await cli.preview('a', 'b');
 
       expect(writeFileSpy).toHaveBeenCalledTimes(1);
+      expect(writeFileSpy).toHaveBeenCalledWith(expect.stringMatching(/diff\.b$/), 'a');
+      expect(openSpy).toHaveBeenCalledWith(writeFileSpy.mock.calls[0][0], { wait: false });
+    });
+
+    test('should reject when the file cannot be opened', async () => {
+      openSpy.mockRejectedValue(new Error('no opener'));
+
+      await expect(cli.preview('a', 'b')).rejects.toThrow('no opener');
     });
   });
 
@@ -132,6 +147,38 @@ describe('cli', () => {
 
       expect(putSpy).toHaveBeenCalledTimes(1);
       expect(putSpy).toHaveBeenCalledWith('https://diffy.org/api/diff/', { diff: 'a' });
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(clipboardWriteSpy).not.toHaveBeenCalled();
+    });
+
+    test('should open the diff in the browser', async () => {
+      putSpy.mockResolvedValue({ id: 'foo' });
+      openSpy.mockResolvedValue(undefined);
+
+      await expect(cli.postToDiffy('a', 'browser')).resolves.toBe('https://diffy.org/diff/foo');
+
+      expect(openSpy).toHaveBeenCalledWith('https://diffy.org/diff/foo');
+    });
+
+    test('should copy the link to the clipboard', async () => {
+      putSpy.mockResolvedValue({ id: 'foo' });
+      clipboardWriteSpy.mockResolvedValue();
+
+      await cli.postToDiffy('a', 'pbcopy');
+
+      expect(clipboardWriteSpy).toHaveBeenCalledWith('https://diffy.org/diff/foo');
+    });
+
+    test('should surface API errors', async () => {
+      putSpy.mockResolvedValue({ error: 'nope' });
+
+      await expect(cli.postToDiffy('a', 'print')).rejects.toThrow('nope');
+    });
+
+    test('should fail when the response has no id', async () => {
+      putSpy.mockResolvedValue({ other: 1 });
+
+      await expect(cli.postToDiffy('a', 'print')).rejects.toThrow("Could not find 'id'");
     });
   });
 });

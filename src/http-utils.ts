@@ -1,5 +1,3 @@
-import fetch from 'node-fetch';
-
 export function put(url: string, payload: object): Promise<unknown> {
   return fetch(url, {
     method: 'PUT',

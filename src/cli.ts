@@ -17,10 +17,10 @@ import { ColorSchemeType } from 'diff2html/lib/types.js';
 
 const defaultArgs = ['-M', '-C', 'HEAD'];
 
-const lightGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />`;
-const darkGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />`;
-const autoGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="screen and (prefers-color-scheme: light)" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="screen and (prefers-color-scheme: dark)" />`;
+const lightGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github.min.css" />`;
+const darkGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css" />`;
+const autoGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github.min.css" media="screen and (prefers-color-scheme: light)" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css" media="screen and (prefers-color-scheme: dark)" />`;
 
 const lightBaseStyle = `<style>
 body {
@@ -181,11 +181,11 @@ export function getOutput(options: Diff2HtmlConfig, config: Configuration, input
   }
 }
 
-export function preview(content: string, format: string): void {
+export async function preview(content: string, format: string): Promise<void> {
   const filename = `diff.${format}`;
   const filePath: string = path.resolve(os.tmpdir(), filename);
   utils.writeFile(filePath, content);
-  open(filePath, { wait: false });
+  await open(filePath, { wait: false });
 }
 
 type CreateDiffResponse = { id: string };
@@ -219,9 +219,9 @@ export async function postToDiffy(diff: string, diffyOutput: DiffyType): Promise
   log.print(url);
 
   if (diffyOutput === 'browser') {
-    open(url);
+    await open(url);
   } else if (diffyOutput === 'pbcopy') {
-    clipboardy.writeSync(url);
+    await clipboardy.write(url);
   }
 
   return url;

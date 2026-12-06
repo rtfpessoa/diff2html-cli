@@ -1,4 +1,5 @@
 import yargs from 'yargs';
+import { hideBin } from 'yargs/helpers';
 import { ColorSchemeType } from 'diff2html/lib/types.js';
 
 import {
@@ -91,7 +92,7 @@ const choices: ArgvChoices = {
 export async function setup(): Promise<Argv> {
   const currentYear = new Date().getFullYear();
 
-  const argv = await yargs(process.argv.slice(2))
+  const argv = await yargs(hideBin(process.argv))
     .usage('Usage: diff2html [options] -- [diff args]')
     .option('style', {
       alias: 's',
