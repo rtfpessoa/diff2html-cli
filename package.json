@@ -63,7 +63,7 @@
   },
   "type": "module",
   "bin": {
-    "diff2html": "./bin/diff2html.js"
+    "diff2html": "bin/diff2html.js"
   },
   "lint-staged": {
     "**/*.+(js|jsx|ts|tsx|json)": [
