@@ -32,6 +32,7 @@ describe('parseArgv', () => {
       srcPrefix: undefined,
       dstPrefix: undefined,
       diffTooBigMessage: undefined,
+      showInvisibles: false,
     });
     expect(configuration).toStrictEqual({
       showFilesOpen: false,
@@ -52,6 +53,8 @@ describe('parseArgv', () => {
       pageTitle: 'Diff to HTML by rtfpessoa',
       pageHeader: 'Diff to HTML by <a href="https://github.com/rtfpessoa">rtfpessoa</a>',
       ignore: [],
+      fileViewer: false,
+      maxFileDiffLines: undefined,
     });
   });
 
@@ -76,6 +79,7 @@ describe('parseArgv', () => {
       [{ wrapLines: true }, { wrapLines: true }],
       [{ srcPrefix: 'SRC/' }, { srcPrefix: 'SRC/' }],
       [{ dstPrefix: 'DST/' }, { dstPrefix: 'DST/' }],
+      [{ showInvisibles: true }, { showInvisibles: true }],
     ])('should map %j', (argv, expected) => {
       expect(options(argv)[0]).toMatchObject(expected);
     });
@@ -110,6 +114,8 @@ describe('parseArgv', () => {
       [{ rawTemplate: [['generic-line', 'line.mustache']] }, { rawTemplates: [['generic-line', 'line.mustache']] }],
       [{ title: 'My <b>diff</b>' }, { pageTitle: 'My <b>diff</b>', pageHeader: 'My <b>diff</b>' }],
       [{ ignore: ['yarn.lock'] }, { ignore: ['yarn.lock'] }],
+      [{ fileViewer: true }, { fileViewer: true }],
+      [{ maxFileDiffLines: 500 }, { maxFileDiffLines: 500 }],
     ])('should map %j', (argv, expected) => {
       expect(options(argv)[1]).toMatchObject(expected);
     });

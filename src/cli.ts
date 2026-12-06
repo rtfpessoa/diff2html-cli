@@ -13,7 +13,7 @@ import { put } from './http-utils.js';
 import * as log from './logger.js';
 import { Configuration, InputType, DiffyType } from './types.js';
 import * as utils from './utils.js';
-import { ColorSchemeType } from 'diff2html/lib/types.js';
+import { ColorSchemeType, DiffFile } from 'diff2html/lib/types.js';
 import { RawTemplates } from 'diff2html/lib/hoganjs-utils.js';
 
 const defaultArgs = ['-M', '-C', 'HEAD'];
@@ -93,6 +93,7 @@ function runGitDiff(gitArgsArr: string[], ignore: string[]): string {
 
 const uiConfigPlaceholder = '/*diff2html-ui-config*/';
 const stickyFileHeadersPlaceholder = '//diff2html-stickyFileHeaders';
+const fileViewerPlaceholder = '//diff2html-fileViewer';
 
 /**
  * Serializes a value as a JavaScript expression that is safe to inline in a `<script>` element.
@@ -126,7 +127,54 @@ function warnAboutMissingPlaceholders(template: string, config: Configuration): 
   }
 }
 
-function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme?: ColorSchemeType): string {
+/**
+ * Builds the script that mounts the diff2html file viewer, which renders one file at a time in the browser.
+ * The viewer gets the parsed diff and every rendering and page option, since it renders without the CLI.
+ */
+function fileViewerScript(
+  diffJson: DiffFile[],
+  options: Diff2HtmlConfig,
+  config: Configuration,
+  rawTemplates?: RawTemplates,
+): string {
+  const viewerOptions = {
+    outputFormat: options.outputFormat,
+    diffStyle: options.diffStyle,
+    matching: options.matching,
+    matchWordsThreshold: options.matchWordsThreshold,
+    matchingMaxComparisons: options.matchingMaxComparisons,
+    maxLineSizeInBlockForComparison: options.maxLineSizeInBlockForComparison,
+    maxLineLengthHighlight: options.maxLineLengthHighlight,
+    renderNothingWhenEmpty: options.renderNothingWhenEmpty,
+    colorScheme: options.colorScheme,
+    wrapLines: options.wrapLines,
+    showInvisibles: options.showInvisibles,
+    rawTemplates,
+    highlight: config.highlightCode,
+    highlightMultiline: config.highlightMultiline,
+    synchronisedScroll: config.synchronisedScroll,
+    fileContentToggle: config.fileContentToggle,
+    stickyFileHeaders: config.stickyFileHeaders,
+    maxFileDiffLines: config.maxFileDiffLines,
+  };
+  const properties = [`...${toInlineScript(viewerOptions)}`];
+  const diffTooBigMessage = options.diffTooBigMessage?.(0);
+  if (diffTooBigMessage !== undefined) {
+    properties.push(`diffTooBigMessage: () => ${toInlineScript(diffTooBigMessage)}`);
+  }
+  if (config.highlightLanguages.length > 0) {
+    properties.push(`highlightLanguages: new Map(${toInlineScript(config.highlightLanguages)})`);
+  }
+  return `Diff2HtmlUI.mountFileViewer(targetElement, ${toInlineScript(diffJson)}, {${properties.join(', ')}});
+        return;`;
+}
+
+function prepareHTML(
+  diffHTMLContent: string,
+  config: Configuration,
+  colorScheme?: ColorSchemeType,
+  fileViewerContent = '',
+): string {
   const template = utils.readFile(config.htmlWrapperTemplate);
   warnAboutMissingPlaceholders(template, config);
 
@@ -155,6 +203,7 @@ function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme
       replaceValue: `${baseStyle}\n${gitHubTheme}\n<style>\n${cssContent}\n</style>`,
     },
     { searchValue: '<!--diff2html-js-ui-->', replaceValue: `<script>\n${jsUiContent}\n</script>` },
+    { searchValue: fileViewerPlaceholder, replaceValue: fileViewerContent },
     { searchValue: uiConfigPlaceholder, replaceValue: uiConfigProperties(config) },
     {
       searchValue: '//diff2html-fileListToggle',
@@ -183,6 +232,23 @@ function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme
       utils.replaceExactly(previousValue, replacement.searchValue, replacement.replaceValue),
     template,
   );
+}
+
+/**
+ * The file viewer needs its placeholder in the template, so a custom template without it renders every file.
+ */
+function useFileViewer(config: Configuration): boolean {
+  if (!config.fileViewer) {
+    if (config.maxFileDiffLines !== undefined) {
+      log.warn('--maxFileDiffLines only applies with --fileViewer, so it is ignored.');
+    }
+    return false;
+  }
+  if (!utils.readFile(config.htmlWrapperTemplate).includes(fileViewerPlaceholder)) {
+    log.warn(`The HTML template has no '${fileViewerPlaceholder}' placeholder, so --fileViewer is ignored.`);
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -229,6 +295,10 @@ export function getOutput(options: Diff2HtmlConfig, config: Configuration, input
   switch (config.formatType) {
     case 'html': {
       const rawTemplates = readRawTemplates(config.rawTemplates);
+      if (useFileViewer(config)) {
+        const viewer = fileViewerScript(diffJson, options, config, rawTemplates);
+        return prepareHTML('', config, options.colorScheme, viewer);
+      }
       const htmlContent = html(diffJson, { ...options, ...(rawTemplates && { rawTemplates }) });
       return prepareHTML(htmlContent, config, options.colorScheme);
     }

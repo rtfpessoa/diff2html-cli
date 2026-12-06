@@ -62,6 +62,7 @@ describe('main', () => {
         maxLineSizeInBlockForComparison: 200,
         outputFormat: 'line-by-line',
         renderNothingWhenEmpty: false,
+        showInvisibles: false,
         colorScheme: 'auto',
         wrapLines: false,
         srcPrefix: undefined,
