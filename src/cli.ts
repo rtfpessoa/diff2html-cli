@@ -224,11 +224,11 @@ export function getOutput(options: Diff2HtmlConfig, config: Configuration, input
     throw new Error(`Template ('${config.htmlWrapperTemplate}') not found!`);
   }
 
-  const rawTemplates = readRawTemplates(config.rawTemplates);
   const diffJson = parse(input, options);
 
   switch (config.formatType) {
     case 'html': {
+      const rawTemplates = readRawTemplates(config.rawTemplates);
       const htmlContent = html(diffJson, { ...options, ...(rawTemplates && { rawTemplates }) });
       return prepareHTML(htmlContent, config, options.colorScheme);
     }

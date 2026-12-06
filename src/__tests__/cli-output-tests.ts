@@ -169,6 +169,17 @@ describe('getOutput', () => {
       expect(process.exitCode).toBe(4);
     });
 
+    test('should ignore --rawTemplate files when the output is json', () => {
+      const missing = join(workDir, 'missing.mustache');
+
+      const json = render({ format: 'json', rawTemplate: [['generic-line', missing]] });
+
+      expect(json).toBe(
+        JSON.stringify(parse(fixture('mixed.diff'), parseArgv({ ...defaults, extraArguments: [] })[0])),
+      );
+      expect(process.exitCode).toBeUndefined();
+    });
+
     test('should fail with exit code 4 when the wrapper template does not exist', () => {
       const missing = join(workDir, 'missing.html');
 
