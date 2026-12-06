@@ -1,0 +1,22 @@
+diff --git a/app.js b/app.js
+index eda78b6..6e42df4 100644
+--- a/app.js
++++ b/app.js
+@@ -1,13 +1,13 @@
+ /*
+  * Multi-line comment that starts in context
+- * and continues across lines
++ * and continues across lines, now edited
+  */
+-function greet(name) {
+-  return 'Hello ' + name;
++function greet(name, punctuation = '!') {
++  return 'Hello ' + name + punctuation;
+ }
+ 
+ const template = `line one
+-line two
++line 2 changed
+ line three`;
+ 
+ module.exports = { greet, template };

@@ -18,10 +18,10 @@ const config = {
   coveragePathIgnorePatterns: ['/node_modules/', 'src/__tests__/', 'src/types.ts'],
   coverageThreshold: {
     global: {
-      statements: 75,
-      branches: 53,
-      functions: 63,
-      lines: 75,
+      statements: 97,
+      branches: 90,
+      functions: 95,
+      lines: 97,
     },
   },
 };

@@ -65,6 +65,7 @@ export default defineConfig([
     files: ['src/__tests__/**/*.ts'],
     extends: [jest.configs['flat/recommended'], jest.configs['flat/style']],
     rules: {
+      'jest/no-standalone-expect': ['error', { additionalTestBlockFunctions: ['linuxTest'] }],
       // Tests create throwaway files and repositories in the OS temp directory.
       'sonarjs/publicly-writable-directories': 'off',
       // Tests spawn git and node with controlled arguments.

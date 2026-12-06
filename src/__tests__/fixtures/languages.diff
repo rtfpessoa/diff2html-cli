@@ -1,0 +1,19 @@
+diff --git a/Main.java b/Main.java
+index 7d1de8b..c1dd5d4 100644
+--- a/Main.java
++++ b/Main.java
+@@ -1,5 +1,5 @@
+ public class Main {
+   public static void main(String[] args) {
+-    System.out.println("hi");
++    System.out.println("hello world");
+   }
+ }
+diff --git a/style.scss b/style.scss
+index e9fb101..a6907a4 100644
+--- a/style.scss
++++ b/style.scss
+@@ -1,2 +1,2 @@
+-$c: red;
++$c: blue;
+ .a { color: $c; }
