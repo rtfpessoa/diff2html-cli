@@ -93,7 +93,6 @@ jobs:
           tag: '${{ env.version }}'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          registry-url: 'https://registry.npmjs.org'
           node-version-file: .nvmrc
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -115,10 +114,6 @@ jobs:
           yarn version --non-interactive --new-version $(cat .version)
       - name: Publish to NPM
         run: yarn publish --tag $(cat .tag) --non-interactive --new-version $(cat .version)
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          registry-url: 'https://npm.pkg.github.com'
       - name: Configure Yarn version
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
