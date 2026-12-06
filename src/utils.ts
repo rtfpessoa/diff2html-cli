@@ -1,14 +1,6 @@
 import childProcess from 'child_process';
 import fs from 'fs';
 
-export function exists(filePath: string): boolean {
-  try {
-    return fs.existsSync(filePath);
-  } catch (ignore) {
-    return false;
-  }
-}
-
 export function readFile(filePath: string): string {
   return fs.readFileSync(filePath, 'utf8');
 }

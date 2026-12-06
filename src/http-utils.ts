@@ -1,5 +1,3 @@
-import fetch from 'node-fetch';
-
 export function put(url: string, payload: object): Promise<unknown> {
   return fetch(url, {
     method: 'PUT',
@@ -14,7 +12,7 @@ export function put(url: string, payload: object): Promise<unknown> {
       return JSON.parse(bodyText);
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error(`Failed to parse response json.\nBody:\n\n${bodyText}`);
+        throw new Error(`Failed to parse response json.\nBody:\n\n${bodyText}`, { cause: error });
       } else {
         throw error;
       }

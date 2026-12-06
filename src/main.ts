@@ -29,7 +29,7 @@ export async function main(): Promise<void> {
     } else {
       switch (configuration.outputDestinationType) {
         case 'preview':
-          return cli.preview(output, configuration.formatType);
+          return await cli.preview(output, configuration.formatType);
 
         case 'stdout':
           return log.print(output);
@@ -39,8 +39,6 @@ export async function main(): Promise<void> {
     if (process.exitCode === undefined || process.exitCode === 0) {
       process.exitCode = 1;
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const anyError = error as any;
-    log.error(anyError);
+    log.error(error instanceof Error ? `Error: ${error.message}` : String(error));
   }
 }
