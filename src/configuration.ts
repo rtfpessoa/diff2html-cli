@@ -8,24 +8,27 @@ import { Argv } from './yargs.js';
 import { Diff2HtmlConfig } from 'diff2html';
 import { OutputFormatType, DiffStyleType, LineMatchingType } from 'diff2html/lib/types.js';
 
+const outputFormats: Record<Argv['style'], OutputFormatType> = {
+  line: OutputFormatType.LINE_BY_LINE,
+  side: OutputFormatType.SIDE_BY_SIDE,
+};
+
+const diffStyles: Record<Argv['diffStyle'], DiffStyleType> = {
+  word: DiffStyleType.WORD,
+  char: DiffStyleType.CHAR,
+};
+
+const lineMatchings: Record<Argv['matching'], LineMatchingType> = {
+  lines: LineMatchingType.LINES,
+  words: LineMatchingType.WORDS,
+  none: LineMatchingType.NONE,
+};
+
 export function parseArgv(argv: Argv): [Diff2HtmlConfig, Configuration] {
   const diff2htmlOptions: Diff2HtmlConfig = {
-    outputFormat:
-      argv.style === 'side'
-        ? OutputFormatType.SIDE_BY_SIDE
-        : argv.style === 'line'
-          ? OutputFormatType.LINE_BY_LINE
-          : undefined,
-    diffStyle:
-      argv.diffStyle === 'char' ? DiffStyleType.CHAR : argv.diffStyle === 'word' ? DiffStyleType.WORD : undefined,
-    matching:
-      argv.matching === 'lines'
-        ? LineMatchingType.LINES
-        : argv.matching === 'words'
-          ? LineMatchingType.WORDS
-          : argv.matching === 'none'
-            ? LineMatchingType.NONE
-            : undefined,
+    outputFormat: outputFormats[argv.style],
+    diffStyle: diffStyles[argv.diffStyle],
+    matching: lineMatchings[argv.matching],
     drawFileList: argv.summary !== 'hidden',
     matchWordsThreshold: argv.matchWordsThreshold,
     matchingMaxComparisons: argv.matchingMaxComparisons,

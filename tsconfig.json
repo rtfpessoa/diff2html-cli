@@ -3,14 +3,13 @@
   "exclude": ["node_modules", "src/__tests__/**"],
   "compilerOptions": {
     "moduleResolution": "NodeNext",
-    "target": "ESNext",
+    "target": "ES2023",
     "module": "NodeNext",
-    "lib": ["ESNext"],
+    "lib": ["ES2023"],
     "jsx": "preserve",
     "rootDir": "src",
     "outDir": "lib",
     "allowJs": true,
-    "importHelpers": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "strict": true,
@@ -33,6 +32,7 @@
     "preserveConstEnums": true,
     "alwaysStrict": true,
     "noImplicitAny": true,
-    "noImplicitThis": true
+    "noImplicitThis": true,
+    "types": ["node"]
   }
 }

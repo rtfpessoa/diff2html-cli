@@ -59,6 +59,12 @@ const autoBaseStyle = `<style>
 }
 </style>`;
 
+const colorSchemeStyles: Record<ColorSchemeType, { gitHubTheme: string; baseStyle: string }> = {
+  [ColorSchemeType.LIGHT]: { gitHubTheme: lightGitHubTheme, baseStyle: lightBaseStyle },
+  [ColorSchemeType.DARK]: { gitHubTheme: darkGitHubTheme, baseStyle: darkBaseStyle },
+  [ColorSchemeType.AUTO]: { gitHubTheme: autoGitHubTheme, baseStyle: autoBaseStyle },
+};
+
 function generateGitDiffArgs(gitArgsArr: string[], ignore: string[]): string[] {
   const gitDiffArgs: string[] = ['diff'];
 
@@ -98,10 +104,8 @@ function prepareHTML(diffHTMLContent: string, config: Configuration, colorScheme
   const pageTitle = config.pageTitle;
   const pageHeader = config.pageHeader;
 
-  const gitHubTheme =
-    colorScheme === 'light' ? lightGitHubTheme : colorScheme === 'dark' ? darkGitHubTheme : autoGitHubTheme;
-
-  const baseStyle = colorScheme === 'light' ? lightBaseStyle : colorScheme === 'dark' ? darkBaseStyle : autoBaseStyle;
+  const gitHubTheme = colorSchemeStyles[colorScheme ?? ColorSchemeType.AUTO].gitHubTheme;
+  const baseStyle = colorSchemeStyles[colorScheme ?? ColorSchemeType.AUTO].baseStyle;
 
   /* HACK:
    *   Replace needs to receive a function as the second argument to perform an exact replacement.
