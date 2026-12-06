@@ -75,6 +75,11 @@ npm install -g diff2html-cli
 
 Usage: diff2html [ flags and/or options ] -- [git diff passthrough flags and options]
 
+With `-i command` (the default), the CLI runs `git diff` with the arguments after `--`. Without any, it runs
+`git diff -M -C HEAD`: every change since the last commit, staged or not, with rename and copy detection. Passing any
+argument replaces these defaults, so `diff2html -- -M` compares the working tree with the index (plain `git diff`) and
+`diff2html -- --cached` shows only staged changes.
+
 Rendering and page options default to the [diff2html](https://github.com/rtfpessoa/diff2html#diff2html-configuration)
 defaults, except `--colorScheme`, which defaults to `auto` so the page follows the system light or dark preference.
 Boolean options accept `--option`, `--option true`, `--option false` and `--no-option`.
@@ -194,6 +199,14 @@ when `--no-highlightMultiline` or `--highlightLanguage` cannot be applied.
 `diff -u file1.txt file2.txt | diff2html -i stdin`
 
 - reading diff from stdin
+
+`diff2html -- -M`
+
+- only the changes not staged yet (working tree vs index), like plain `git diff`
+
+`diff2html -- --cached`
+
+- only the staged changes
 
 `diff2html -f json -o stdout -- -M HEAD~1`
 
