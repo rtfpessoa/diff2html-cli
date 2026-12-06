@@ -27,7 +27,7 @@ Diff to Html generates pretty HTML diffs from unified and git diff output in you
   - [Exit Status Codes](#exit-status-codes)
   - [Custom HTML wrapper template](#custom-html-wrapper-template)
   - [Examples](#examples)
-  - [Upgrading to 5.0](#upgrading-to-50)
+  - [Upgrading to 6.0](#upgrading-to-60)
 - [Contribute](#contribute)
 - [Developing](#developing)
 - [License](#license)
@@ -229,7 +229,7 @@ when `--no-highlightMultiline` or `--highlightLanguage` cannot be applied.
 
 _NOTE_: notice the `--` in the examples
 
-### Upgrading to 5.0
+### Upgrading to 6.0
 
 - Node.js 22.12 or newer is required.
 - Defaults now follow diff2html: `--matchingMaxComparisons` is `2500` (was `1000`) and file headers are sticky (use
