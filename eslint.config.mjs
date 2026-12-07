@@ -18,7 +18,7 @@ const projectFile = name => fileURLToPath(new URL(name, import.meta.url));
 
 export default defineConfig([
   includeIgnoreFile(projectFile('.gitignore')),
-  globalIgnores(['build/', 'coverage/']),
+  globalIgnores(['build/', 'coverage/', 'package-lock.json']),
   {
     files: ['**/*.{js,cjs,mjs,ts}'],
     extends: [

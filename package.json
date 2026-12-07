@@ -41,23 +41,23 @@
   "preferGlobal": true,
   "scripts": {
     "eslint": "eslint \"**/*.{js,cjs,mjs,ts,json}\"",
-    "lint:check": "yarn run eslint",
-    "lint:fix": "yarn run eslint --fix",
-    "prettier": "prettier --ignore-path .gitignore '**/*.+(js|jsx|ts|tsx|json|css|html|md|mdx)'",
-    "format:check": "yarn run prettier --check",
-    "format:fix": "yarn run prettier --write",
+    "lint:check": "npm run eslint",
+    "lint:fix": "npm run eslint -- --fix",
+    "prettier": "prettier '**/*.+(js|jsx|ts|tsx|json|css|html|md|mdx)'",
+    "format:check": "npm run prettier -- --check",
+    "format:fix": "npm run prettier -- --write",
     "build": "rm -rf lib; tsc -p tsconfig.json --outDir lib",
-    "gen": "yarn run gen:toc",
+    "gen": "npm run gen:toc",
     "gen:toc-base": "doctoc --maxlevel 3 --notitle --github",
-    "gen:toc": "yarn run gen:toc-base README.md",
+    "gen:toc": "npm run gen:toc-base README.md",
     "test": "is-ci 'test:coverage' 'test:watch'",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "coverage:open": "yarn run test:coverage && open ./coverage/index.html",
-    "validate": "yarn run format:check && yarn run lint:check && yarn run build && yarn run test:coverage",
-    "fix": "yarn run format:fix && yarn run lint:fix",
-    "preversion": "yarn run validate",
+    "coverage:open": "npm run test:coverage && open ./coverage/index.html",
+    "validate": "npm run format:check && npm run lint:check && npm run build && npm run test:coverage",
+    "fix": "npm run format:fix && npm run lint:fix",
+    "preversion": "npm run validate",
     "version": "git add -A package.json",
     "prepare": "husky"
   },
@@ -74,7 +74,7 @@
       "prettier --write"
     ],
     "README.md": [
-      "yarn run gen:toc-base"
+      "npm run gen:toc-base"
     ]
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 /**
  * End-to-end tests of the built CLI (`bin/diff2html.js` -> `lib/`), run as a subprocess.
- * `yarn run validate` builds before testing; run `yarn run build` first when running these alone.
+ * `npm run validate` builds before testing; run `npm run build` first when running these alone.
  */
 import { spawnSync, SpawnSyncReturns } from 'child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
@@ -59,7 +59,7 @@ function git(...args: string[]): void {
 
 beforeAll(() => {
   if (!existsSync(join(projectDir, 'lib', 'main.js'))) {
-    throw new Error('The CLI is not built: run `yarn run build` before the end-to-end tests.');
+    throw new Error('The CLI is not built: run `npm run build` before the end-to-end tests.');
   }
   workDir = mkdtempSync(join(tmpdir(), 'diff2html-cli-e2e-'));
 
