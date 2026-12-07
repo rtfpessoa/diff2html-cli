@@ -14,7 +14,8 @@ Diff to Html generates pretty HTML diffs from unified and git diff output in you
 
 ## Table of Contents
 
-<!-- toc -->
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 - [Features](#features)
 - [Online Example](#online-example)
@@ -33,7 +34,7 @@ Diff to Html generates pretty HTML diffs from unified and git diff output in you
 - [License](#license)
 - [Thanks](#thanks)
 
-<!-- tocstop -->
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 ## Features
 
