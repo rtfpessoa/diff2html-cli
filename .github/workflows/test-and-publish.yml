@@ -110,7 +110,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          # Trusted publishing needs an OIDC-capable npm CLI; Yarn 1 cannot publish this way.
+          # Trusted publishing needs an OIDC-capable npm CLI, pinned here so every publish uses the same one.
           npm_cli=(npm)
           if [[ $(npm --version) != 12.2.3 ]]; then
             npm_cli=(npm exec --yes --package=npm@12.2.3 -- npm)
