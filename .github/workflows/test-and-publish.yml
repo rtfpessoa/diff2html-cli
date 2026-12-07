@@ -52,15 +52,15 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'yarn'
+          cache: 'npm'
       - name: Log environment setup
         run: |
           node -v
-          yarn -v
+          npm -v
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci
       - name: Build library
-        run: yarn run validate
+        run: npm run validate
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
@@ -81,8 +81,8 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies and validate
         run: |
-          yarn install --frozen-lockfile
-          yarn run validate
+          npm ci
+          npm run validate
       - name: Download versions
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -110,7 +110,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          # Trusted publishing needs an OIDC-capable npm CLI; Yarn 1 cannot publish this way.
+          # Trusted publishing needs an OIDC-capable npm CLI, pinned here so every publish uses the same one.
           npm_cli=(npm)
           if [[ $(npm --version) != 12.2.3 ]]; then
             npm_cli=(npm exec --yes --package=npm@12.2.3 -- npm)

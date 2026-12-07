@@ -286,10 +286,10 @@ your changes following the guidelines described in `CONTRIBUTING.md`. I will try
 
 ## Developing
 
-Development needs Node.js 22.22.2 or newer (required by the lint and test tooling) and Yarn 1. `yarn run validate`
-checks formatting and lint, builds and runs all tests, including end-to-end tests of the built CLI.
+Development needs Node.js 22.22.2 or newer (required by the lint and test tooling) and npm. `npm run validate` checks
+formatting and lint, builds and runs all tests, including end-to-end tests of the built CLI.
 
-Make some changes, `yarn build` and then `./bin/diff2html.js` 😉
+Make some changes, `npm run build` and then `./bin/diff2html.js` 😉
 
 ## License
 
