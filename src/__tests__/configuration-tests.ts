@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'url';
 
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 
 import { parseArgv } from '../configuration';
 import { Argv, defaults } from '../yargs';

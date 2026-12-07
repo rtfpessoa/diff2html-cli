@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
-import { afterEach, describe, expect, test } from '@jest/globals';
-import type { JSDOM } from 'jsdom';
+import { afterEach, describe, expect, test } from 'vitest';
+import { JSDOM } from 'jsdom';
 
 import { getOutput } from '../cli';
 import { parseArgv } from '../configuration';
@@ -10,11 +10,6 @@ import { Argv, defaults } from '../yargs';
 
 const fixture = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8');
-
-// jsdom requires ESM-only packages, which Jest loads only from Node.js 24.9. The page runs in a browser, so the
-// Node.js version does not change what these tests check.
-const [major, minor] = process.versions.node.split('.').map(Number);
-const jestCanLoadJsdom = major > 24 || (major === 24 && minor >= 9);
 
 const openPages: JSDOM[] = [];
 
@@ -25,7 +20,6 @@ afterEach(() => {
 /** Renders the page like the CLI and loads it with its scripts, the way a browser would open the file. */
 async function openPage(overrides: Partial<Argv>, input = fixture('mixed.diff')): Promise<Document> {
   const [diff2htmlOptions, configuration] = parseArgv({ ...defaults, extraArguments: [], ...overrides });
-  const { JSDOM } = await import('jsdom');
   const page = new JSDOM(getOutput(diff2htmlOptions, configuration, input), { runScripts: 'dangerously' });
   openPages.push(page);
   if (page.window.document.readyState !== 'complete') {
@@ -43,7 +37,7 @@ const shownFiles = (document: Document): string[] =>
     name => name.textContent?.trim() ?? '',
   );
 
-(jestCanLoadJsdom ? describe : describe.skip)('file viewer page', () => {
+describe('file viewer page', () => {
   test('should list every file and show only the first one', async () => {
     const document = await openPage({ fileViewer: true });
     const files = listedFiles(document);

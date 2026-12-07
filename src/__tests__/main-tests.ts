@@ -1,45 +1,43 @@
 import { fileURLToPath } from 'url';
 
-import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Diff2HtmlConfig } from 'diff2html';
 
+import * as command from '../main';
 import { Configuration, DiffyType, InputType } from '../types';
 
-let command: typeof import('../main');
+const { getInputSpy, getOutputSpy, previewSpy, postToDiffySpy, writeFileSpy, printSpy, errorSpy } = vi.hoisted(() => ({
+  getInputSpy: vi.fn<(inputType: InputType, inputArgs: string[], ignore: string[]) => Promise<string>>(),
+  getOutputSpy: vi.fn<(options: Diff2HtmlConfig, config: Configuration, input: string) => string>(),
+  previewSpy: vi.fn<(content: string, format: string) => Promise<void>>(),
+  postToDiffySpy: vi.fn<(diff: string, diffyOutput: DiffyType) => Promise<string>>(),
+  writeFileSpy: vi.fn<(filePath: string, content: string) => void>(),
+  printSpy: vi.fn<(message: string) => void>(),
+  errorSpy: vi.fn<(message: string) => void>(),
+}));
 
-const getInputSpy: jest.Mock<(inputType: InputType, inputArgs: string[], ignore: string[]) => Promise<string>> =
-  jest.fn();
-const getOutputSpy: jest.Mock<(options: Diff2HtmlConfig, config: Configuration, input: string) => string> = jest.fn();
-const previewSpy: jest.Mock<(content: string, format: string) => Promise<void>> = jest.fn();
-const postToDiffySpy: jest.Mock<(diff: string, diffyOutput: DiffyType) => Promise<string>> = jest.fn();
-jest.unstable_mockModule('../cli', async () => ({
+vi.mock('../cli', () => ({
   getInput: getInputSpy,
   getOutput: getOutputSpy,
   preview: previewSpy,
   postToDiffy: postToDiffySpy,
 }));
-
-const writeFileSpy: jest.Mock<(filePath: string, content: string) => void> = jest.fn();
-jest.unstable_mockModule('../utils', async () => ({ writeFile: writeFileSpy }));
-
-const printSpy: jest.Mock<(message: string) => void> = jest.fn();
-const errorSpy: jest.Mock<(message: string) => void> = jest.fn();
-jest.unstable_mockModule('../logger', async () => ({ print: printSpy, error: errorSpy, warn: jest.fn() }));
+vi.mock('../utils', () => ({ writeFile: writeFileSpy }));
+vi.mock('../logger', () => ({ print: printSpy, error: errorSpy, warn: vi.fn() }));
 
 async function run(...args: string[]): Promise<void> {
   process.argv = ['node', 'diff2html.js', ...args];
   await command.main();
 }
 
-beforeEach(async () => {
-  command = await import('../main');
+beforeEach(() => {
   getInputSpy.mockResolvedValue('input');
   getOutputSpy.mockReturnValue('output');
   previewSpy.mockResolvedValue();
 });
 
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   process.exitCode = undefined;
 });
 

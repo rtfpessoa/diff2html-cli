@@ -1,35 +1,29 @@
-import { jest } from '@jest/globals';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
-let cli: typeof import('../cli');
+import * as cli from '../cli';
 
-const readFileSpy: jest.Mock<() => string> = jest.fn();
-const readStdinSpy: jest.Mock<() => Promise<string>> = jest.fn();
-const writeFileSpy: jest.Mock<(filePath: string, content: string) => void> = jest.fn();
-const executeSpy: jest.Mock<(executable: string, args: string[]) => string> = jest.fn();
-jest.unstable_mockModule('../utils', async () => ({
+const { readFileSpy, readStdinSpy, writeFileSpy, executeSpy, putSpy, openSpy, clipboardWriteSpy } = vi.hoisted(() => ({
+  readFileSpy: vi.fn<() => string>(),
+  readStdinSpy: vi.fn<() => Promise<string>>(),
+  writeFileSpy: vi.fn<(filePath: string, content: string) => void>(),
+  executeSpy: vi.fn<(executable: string, args: string[]) => string>(),
+  putSpy: vi.fn<(url: string, payload: object) => Promise<unknown>>(),
+  openSpy: vi.fn<(target: string, options?: object) => Promise<unknown>>(),
+  clipboardWriteSpy: vi.fn<(text: string) => Promise<void>>(),
+}));
+
+vi.mock('../utils', () => ({
   readFile: readFileSpy,
   readStdin: readStdinSpy,
   execute: executeSpy,
   writeFile: writeFileSpy,
 }));
-
-const putSpy: jest.Mock<(url: string, payload: object) => Promise<unknown>> = jest.fn();
-jest.unstable_mockModule('../http-utils', async () => ({
-  put: putSpy,
-}));
-
-const openSpy: jest.Mock<(target: string, options?: object) => Promise<unknown>> = jest.fn();
-jest.unstable_mockModule('open', async () => ({ default: openSpy }));
-
-const clipboardWriteSpy: jest.Mock<(text: string) => Promise<void>> = jest.fn();
-jest.unstable_mockModule('clipboardy', async () => ({ default: { write: clipboardWriteSpy } }));
-
-beforeEach(async () => {
-  cli = await import('../cli');
-});
+vi.mock('../http-utils', () => ({ put: putSpy }));
+vi.mock('open', () => ({ default: openSpy }));
+vi.mock('clipboardy', () => ({ default: { write: clipboardWriteSpy } }));
 
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 process.argv = ['node', 'diff2html.js', '-i', 'stdin', '--', 'test'];
