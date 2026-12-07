@@ -3,7 +3,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 
-import { afterAll, afterEach, beforeAll, describe, expect, jest, test } from '@jest/globals';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { parse } from 'diff2html';
 
 import { getOutput } from '../cli';
@@ -44,7 +44,7 @@ afterAll(() => {
 
 afterEach(() => {
   process.exitCode = undefined;
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 describe('getOutput', () => {
@@ -209,7 +209,7 @@ describe('getOutput', () => {
       });
 
       test('should warn that --maxFileDiffLines needs --fileViewer', () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         render({ maxFileDiffLines: 10 });
 
@@ -290,7 +290,7 @@ const diff2htmlUi = new Diff2HtmlUI(document.getElementById('diff'));
       });
 
       test('should keep working without the new placeholders and without warnings by default', () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         const html = render({ htmlWrapperTemplate: templatePath });
 
@@ -300,7 +300,7 @@ const diff2htmlUi = new Diff2HtmlUI(document.getElementById('diff'));
       });
 
       test('should warn when --no-highlightMultiline cannot be applied', () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         render({ htmlWrapperTemplate: templatePath, highlightMultiline: false });
 
@@ -310,7 +310,7 @@ const diff2htmlUi = new Diff2HtmlUI(document.getElementById('diff'));
       });
 
       test('should warn and render every file when --fileViewer cannot be applied', () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         const html = render({ htmlWrapperTemplate: templatePath, fileViewer: true });
 
@@ -322,7 +322,7 @@ const diff2htmlUi = new Diff2HtmlUI(document.getElementById('diff'));
       });
 
       test('should warn when --highlightLanguage cannot be applied', () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         render({ htmlWrapperTemplate: templatePath, highlightLanguage: [['tpl', 'html']] });
 

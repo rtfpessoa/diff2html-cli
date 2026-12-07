@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { defaultDiff2HtmlConfig } from 'diff2html';
 import { defaultDiff2HtmlUIConfig } from 'diff2html/lib/ui/js/diff2html-ui-base.js';
 

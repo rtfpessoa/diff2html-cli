@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 
-import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 const projectDir = fileURLToPath(new URL('../..', import.meta.url));
 const bin = join(projectDir, 'bin', 'diff2html.js');

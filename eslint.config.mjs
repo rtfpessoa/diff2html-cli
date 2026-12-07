@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
 import prettier from 'eslint-config-prettier/flat';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import importX from 'eslint-plugin-import-x';
-import jest from 'eslint-plugin-jest';
+import vitest from '@vitest/eslint-plugin';
 import node from 'eslint-plugin-n';
 import optimizeRegex from 'eslint-plugin-optimize-regex';
 import promise from 'eslint-plugin-promise';
@@ -61,11 +61,19 @@ export default defineConfig([
     extends: [tseslint.configs.recommended, importX.flatConfigs.typescript],
   },
   {
-    // Keep in sync with testMatch in jest.config.js.
+    // Keep in sync with include in vitest.config.js.
     files: ['src/__tests__/**/*.ts'],
-    extends: [jest.configs['flat/recommended'], jest.configs['flat/style']],
+    extends: [vitest.configs.recommended],
     rules: {
-      'jest/no-standalone-expect': ['error', { additionalTestBlockFunctions: ['linuxTest'] }],
+      'vitest/no-standalone-expect': ['error', { additionalTestBlockFunctions: ['linuxTest'] }],
+      'vitest/no-alias-methods': 'error',
+      'vitest/no-test-prefixes': 'error',
+      'vitest/prefer-to-be': 'error',
+      'vitest/prefer-to-contain': 'error',
+      'vitest/prefer-to-have-length': 'error',
+      // Not enforced before the move to Vitest; adopt in a follow-up.
+      'vitest/prefer-called-exactly-once-with': 'off',
+      'vitest/no-unneeded-async-expect-function': 'off',
       // Tests create throwaway files and repositories in the OS temp directory.
       'sonarjs/publicly-writable-directories': 'off',
       // Tests spawn git and node with controlled arguments.
