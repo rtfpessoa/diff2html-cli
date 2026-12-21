@@ -90,6 +90,24 @@ describe('utils', () => {
       expect(result).toBe('changes');
     });
 
+    test('should throw when a success exit code other than 0 comes with errors and no output', () => {
+      const [executable, args] = node(`process.stderr.write('error: Could not access\\n'); process.exit(1)`);
+
+      expect(() => utils.execute(executable, args, [0, 1])).toThrow(
+        new Error(`'${executable} ${args.join(' ')}' exited with code 1: error: Could not access`),
+      );
+    });
+
+    test('should return the output when a success exit code other than 0 comes with output and warnings', () => {
+      const script = `process.stdout.write('changes'); process.stderr.write('warning: CRLF\\n'); process.exit(1)`;
+
+      expect(utils.execute(...node(script), [0, 1])).toBe('changes');
+    });
+
+    test('should return nothing when a success exit code other than 0 comes with no output and no errors', () => {
+      expect(utils.execute(...node('process.exit(1)'), [0, 1])).toBe('');
+    });
+
     test('should throw the spawn error when the executable does not exist', () => {
       expect(() => utils.execute('diff2html-cli-missing-executable', [])).toThrow(
         expect.objectContaining({ code: 'ENOENT' }),

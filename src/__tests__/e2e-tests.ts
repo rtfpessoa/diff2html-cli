@@ -215,6 +215,30 @@ describe('diff2html CLI', () => {
       expect(result.stdout).toBe('');
     });
 
+    describe('when comparing two files with --no-index', () => {
+      const compare = (newFile: string): SpawnSyncReturns<string> => {
+        writeFileSync(join(workDir, 'old.txt'), 'one\n');
+        writeFileSync(join(workDir, 'new.txt'), 'two\n');
+        return run(['-o', 'stdout', '-f', 'json', '--', '--no-index', 'old.txt', newFile], { env: { LC_ALL: 'C' } });
+      };
+
+      test('should render the differences when the files differ', () => {
+        const result = compare('new.txt');
+
+        expect(result.stderr).toBe('');
+        expect(result.status).toBe(0);
+        expect(JSON.parse(result.stdout)[0]).toMatchObject({ deletedLines: 1, addedLines: 1 });
+      });
+
+      test('should fail with exit code 1 and the git error when a file is missing', () => {
+        const result = compare('missing.txt');
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain("exited with code 1: error: Could not access 'missing.txt'");
+        expect(result.stdout).toBe('');
+      });
+    });
+
     test('should fail with exit code 3 when the diff is empty', () => {
       const result = run(['-i', 'stdin', '-o', 'stdout'], { input: '' });
 

@@ -36,6 +36,7 @@ function withoutOptionReference(stderr: string): string {
 /**
  * Runs a command and returns its stdout.
  * Throws when the command cannot start, is killed by a signal, or exits with a code not in `successExitCodes`.
+ * A success exit code other than 0 is still a failure when the command wrote errors and no output.
  */
 export function execute(executable: string, args: string[], successExitCodes: number[] = [0]): string {
   const result = childProcess.spawnSync(executable, args, { encoding: 'utf8', maxBuffer: Infinity });
@@ -43,8 +44,10 @@ export function execute(executable: string, args: string[], successExitCodes: nu
 
   const command = `'${[executable, ...args].join(' ')}'`;
   if (result.status === null) throw new Error(`${command} was killed by signal ${result.signal}`);
-  if (!successExitCodes.includes(result.status)) {
-    const stderr = withoutOptionReference(result.stderr);
+
+  const stderr = withoutOptionReference(result.stderr);
+  const wroteOnlyErrors = result.status !== 0 && result.stdout === '' && stderr !== '';
+  if (!successExitCodes.includes(result.status) || wroteOnlyErrors) {
     const message = [`${command} exited with code ${result.status}`, stderr].filter(Boolean);
     throw new Error(message.join(': '));
   }
