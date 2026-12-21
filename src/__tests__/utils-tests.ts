@@ -22,11 +22,59 @@ describe('utils', () => {
     }
   });
 
-  test('should execute command in shell', () => {
-    const echoedValue = 'echoed string';
-    const result = utils.execute('echo', [echoedValue]);
+  describe('execute', () => {
+    const node = (script: string): [string, string[]] => [process.execPath, ['-e', script]];
 
-    expect(result).toBe(`${echoedValue}\n`);
+    test('should execute command in shell', () => {
+      const echoedValue = 'echoed string';
+      const result = utils.execute('echo', [echoedValue]);
+
+      expect(result).toBe(`${echoedValue}\n`);
+    });
+
+    test('should return the whole output when it is larger than 1 MiB', () => {
+      const size = 5 * 1024 * 1024;
+
+      const result = utils.execute(...node(`process.stdout.write('x'.repeat(${size}))`));
+
+      expect(result).toHaveLength(size);
+    });
+
+    test('should throw with the stderr of the command when it exits with a non-zero code', () => {
+      const [executable, args] = node(`process.stderr.write('fatal: bad revision\\n'); process.exit(2)`);
+
+      expect(() => utils.execute(executable, args)).toThrow(
+        new Error(`'${executable} ${args.join(' ')}' exited with code 2: fatal: bad revision`),
+      );
+    });
+
+    test('should throw without stderr when the failing command printed nothing to it', () => {
+      const [executable, args] = node('process.exit(3)');
+
+      expect(() => utils.execute(executable, args)).toThrow(
+        new Error(`'${executable} ${args.join(' ')}' exited with code 3`),
+      );
+    });
+
+    test('should throw when the command is killed by a signal', () => {
+      const [executable, args] = node(`process.kill(process.pid, 'SIGKILL')`);
+
+      expect(() => utils.execute(executable, args)).toThrow(
+        new Error(`'${executable} ${args.join(' ')}' was killed by signal SIGKILL`),
+      );
+    });
+
+    test('should return the output when the exit code is one of the success exit codes', () => {
+      const result = utils.execute(...node(`process.stdout.write('changes'); process.exit(1)`), [0, 1]);
+
+      expect(result).toBe('changes');
+    });
+
+    test('should throw the spawn error when the executable does not exist', () => {
+      expect(() => utils.execute('diff2html-cli-missing-executable', [])).toThrow(
+        expect.objectContaining({ code: 'ENOENT' }),
+      );
+    });
   });
 
   test('should replace exactly string', () => {

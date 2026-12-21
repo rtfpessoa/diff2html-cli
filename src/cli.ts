@@ -18,6 +18,9 @@ import { RawTemplates } from 'diff2html/lib/hoganjs-utils.js';
 
 const defaultArgs = ['-M', '-C', 'HEAD'];
 
+// git diff exits with 1 when it finds differences with --exit-code, which --no-index implies.
+const gitDiffSuccessExitCodes = [0, 1];
+
 const lightGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github.min.css" />`;
 const darkGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css" />`;
 const autoGitHubTheme = `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github.min.css" media="screen and (prefers-color-scheme: light)" />
@@ -88,7 +91,7 @@ function generateGitDiffArgs(gitArgsArr: string[], ignore: string[]): string[] {
 
 function runGitDiff(gitArgsArr: string[], ignore: string[]): string {
   const gitDiffArgs = generateGitDiffArgs(gitArgsArr, ignore);
-  return utils.execute('git', gitDiffArgs);
+  return utils.execute('git', gitDiffArgs, gitDiffSuccessExitCodes);
 }
 
 const uiConfigPlaceholder = '/*diff2html-ui-config*/';

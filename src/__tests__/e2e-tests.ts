@@ -180,6 +180,32 @@ describe('diff2html CLI', () => {
       expect(JSON.parse(result.stdout).map((file: { newName: string }) => file.newName)).toStrictEqual(['kept.txt']);
     });
 
+    test('should render a git diff larger than 1 MiB in full', () => {
+      const lineCount = 60000;
+      writeFileSync(join(workDir, 'empty.txt'), '');
+      writeFileSync(
+        join(workDir, 'big.txt'),
+        Array.from({ length: lineCount }, (_, i) => `line ${i} of a file whose diff is larger than 1 MiB\n`).join(''),
+      );
+
+      // --no-index makes git diff exit with code 1 when the files differ.
+      const result = run(['-o', 'stdout', '-f', 'json', '--', '--no-index', 'empty.txt', 'big.txt']);
+
+      expect(result.stderr).toBe('');
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout)[0].addedLines).toBe(lineCount);
+    });
+
+    test('should fail with exit code 1 and the git error when git diff fails', () => {
+      const result = run(['-o', 'stdout', '--', 'not-a-revision'], { cwd: repoDir });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "Error: 'git diff --no-color not-a-revision' exited with code 128: fatal: ambiguous argument 'not-a-revision'",
+      );
+      expect(result.stdout).toBe('');
+    });
+
     test('should fail with exit code 3 when the diff is empty', () => {
       const result = run(['-i', 'stdin', '-o', 'stdout'], { input: '' });
 

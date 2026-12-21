@@ -20,8 +20,22 @@ export function writeFile(filePath: string, content: string): void {
   return fs.writeFileSync(filePath, content);
 }
 
-export function execute(executable: string, args: string[]): string {
-  return childProcess.spawnSync(executable, args, { encoding: 'utf8' }).stdout;
+/**
+ * Runs a command and returns its stdout.
+ * Throws when the command cannot start, is killed by a signal, or exits with a code not in `successExitCodes`.
+ */
+export function execute(executable: string, args: string[], successExitCodes: number[] = [0]): string {
+  const result = childProcess.spawnSync(executable, args, { encoding: 'utf8', maxBuffer: Infinity });
+  if (result.error) throw result.error;
+
+  const command = `'${[executable, ...args].join(' ')}'`;
+  if (result.status === null) throw new Error(`${command} was killed by signal ${result.signal}`);
+  if (!successExitCodes.includes(result.status)) {
+    const message = [`${command} exited with code ${result.status}`, result.stderr.trim()].filter(Boolean);
+    throw new Error(message.join(': '));
+  }
+
+  return result.stdout;
 }
 
 export function replaceExactly(value: string, searchValue: string, replaceValue: string): string {
