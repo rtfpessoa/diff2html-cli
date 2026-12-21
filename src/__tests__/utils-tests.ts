@@ -56,23 +56,21 @@ describe('utils', () => {
       );
     });
 
-    test.each([
-      [
-        'leave out the option reference after the usage',
-        'warning: not a repository\nusage: tool [<options>] <path>\n\nOptions\n    -p, --patch  generate patch\n',
-        'warning: not a repository\nusage: tool [<options>] <path>',
-      ],
-      [
-        'keep every paragraph of a stderr without usage',
-        'fatal: dubious ownership\n\n\ttool config --add safe.directory /repo\n',
-        'fatal: dubious ownership\n\n\ttool config --add safe.directory /repo',
-      ],
-    ])('should %s when the command fails', (_, stderr, expected) => {
-      const [executable, args] = node(`process.stderr.write(${JSON.stringify(stderr)}); process.exit(129)`);
+    describe('when the command writes several paragraphs to stderr', () => {
+      const usageExitCode = 129;
+      const firstParagraph = 'Warnung: Kein Git-Repository\nVerwendung: tool [<options>] <path>';
+      const stderr = `${firstParagraph}\n\nOptions\n    -p, --patch  generate patch`;
 
-      expect(() => utils.execute(executable, args)).toThrow(
-        new Error(`'${executable} ${args.join(' ')}' exited with code 129: ${expected}`),
-      );
+      test.each([
+        ['only the first paragraph when it exits with the usage exit code', usageExitCode, firstParagraph],
+        ['every paragraph when it exits with another code', 128, stderr],
+      ])('should throw with %s', (_, exitCode, expected) => {
+        const [executable, args] = node(`process.stderr.write(${JSON.stringify(stderr)}); process.exit(${exitCode})`);
+
+        expect(() => utils.execute(executable, args, [0], usageExitCode)).toThrow(
+          new Error(`'${executable} ${args.join(' ')}' exited with code ${exitCode}: ${expected}`),
+        );
+      });
     });
 
     // Windows has no signals: a killed process exits with code 1.
