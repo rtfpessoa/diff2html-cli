@@ -6,7 +6,8 @@ const { readFileSpy, readStdinSpy, writeFileSpy, executeSpy, putSpy, openSpy, cl
   readFileSpy: vi.fn<() => string>(),
   readStdinSpy: vi.fn<() => Promise<string>>(),
   writeFileSpy: vi.fn<(filePath: string, content: string) => void>(),
-  executeSpy: vi.fn<(executable: string, args: string[]) => string>(),
+  executeSpy:
+    vi.fn<(executable: string, args: string[], successExitCodes?: number[], usageExitCode?: number) => string>(),
   putSpy: vi.fn<(url: string, payload: object) => Promise<unknown>>(),
   openSpy: vi.fn<(target: string, options?: object) => Promise<unknown>>(),
   clipboardWriteSpy: vi.fn<(text: string) => Promise<void>>(),
@@ -55,7 +56,7 @@ describe('cli', () => {
         await cli.getInput('command', ['foo'], []);
 
         expect(executeSpy).toHaveBeenCalledTimes(1);
-        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', 'foo']);
+        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', 'foo'], [0, 1], 129);
       });
 
       test('should not add `--no-color` flag if already in args', async () => {
@@ -64,7 +65,7 @@ describe('cli', () => {
         await cli.getInput('command', ['--no-color'], []);
 
         expect(executeSpy).toHaveBeenCalledTimes(1);
-        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color']);
+        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color'], [0, 1], 129);
       });
 
       test('should add default flags if no args are provided', async () => {
@@ -73,7 +74,7 @@ describe('cli', () => {
         await cli.getInput('command', [], []);
 
         expect(executeSpy).toHaveBeenCalledTimes(1);
-        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', '-M', '-C', 'HEAD']);
+        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', '-M', '-C', 'HEAD'], [0, 1], 129);
       });
 
       describe('when receiving paths to ignore', () => {
@@ -83,7 +84,12 @@ describe('cli', () => {
           await cli.getInput('command', ['foo'], ['some/path']);
 
           expect(executeSpy).toHaveBeenCalledTimes(1);
-          expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', 'foo', '--', ':(exclude)some/path']);
+          expect(executeSpy).toHaveBeenCalledWith(
+            'git',
+            ['diff', '--no-color', 'foo', '--', ':(exclude)some/path'],
+            [0, 1],
+            129,
+          );
         });
 
         test('should not add `--` flag if it is already in args', async () => {
@@ -92,14 +98,12 @@ describe('cli', () => {
           await cli.getInput('command', ['foo', '--', 'other/path'], ['some/path']);
 
           expect(executeSpy).toHaveBeenCalledTimes(1);
-          expect(executeSpy).toHaveBeenCalledWith('git', [
-            'diff',
-            '--no-color',
-            'foo',
-            '--',
-            'other/path',
-            ':(exclude)some/path',
-          ]);
+          expect(executeSpy).toHaveBeenCalledWith(
+            'git',
+            ['diff', '--no-color', 'foo', '--', 'other/path', ':(exclude)some/path'],
+            [0, 1],
+            129,
+          );
         });
       });
 
@@ -109,7 +113,15 @@ describe('cli', () => {
         await cli.getInput('command', ['bar'], []);
 
         expect(executeSpy).toHaveBeenCalledTimes(1);
-        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', 'bar']);
+        expect(executeSpy).toHaveBeenCalledWith('git', ['diff', '--no-color', 'bar'], [0, 1], 129);
+      });
+
+      test('should reject with the error when git diff fails', async () => {
+        executeSpy.mockImplementation(() => {
+          throw new Error("'git diff --no-color nope' exited with code 128: fatal: bad revision 'nope'");
+        });
+
+        await expect(cli.getInput('command', ['nope'], [])).rejects.toThrow("fatal: bad revision 'nope'");
       });
     });
   });

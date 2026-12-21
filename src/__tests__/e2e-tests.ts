@@ -180,6 +180,65 @@ describe('diff2html CLI', () => {
       expect(JSON.parse(result.stdout).map((file: { newName: string }) => file.newName)).toStrictEqual(['kept.txt']);
     });
 
+    test('should render a git diff larger than 1 MiB in full', () => {
+      const lineCount = 60000;
+      writeFileSync(join(workDir, 'empty.txt'), '');
+      writeFileSync(
+        join(workDir, 'big.txt'),
+        Array.from({ length: lineCount }, (_, i) => `line ${i} of a file whose diff is larger than 1 MiB\n`).join(''),
+      );
+
+      // --no-index makes git diff exit with code 1 when the files differ.
+      const result = run(['-o', 'stdout', '-f', 'json', '--', '--no-index', 'empty.txt', 'big.txt']);
+
+      expect(result.stderr).toBe('');
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout)[0].addedLines).toBe(lineCount);
+    });
+
+    test('should fail with exit code 1 and the git error when git diff fails', () => {
+      const result = run(['-o', 'stdout', '--', 'not-a-revision'], { cwd: repoDir, env: { LC_ALL: 'C' } });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "Error: 'git diff --no-color not-a-revision' exited with code 128: fatal: ambiguous argument 'not-a-revision'",
+      );
+      expect(result.stdout).toBe('');
+    });
+
+    test('should fail without the option reference of git diff when not in a git repository', () => {
+      const result = run(['-o', 'stdout'], { env: { LC_ALL: 'C', GIT_CEILING_DIRECTORIES: tmpdir() } });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Error: 'git diff --no-color -M -C HEAD' exited with code 129: ");
+      expect(result.stderr.trimEnd().split('\n').length).toBeLessThan(5);
+      expect(result.stdout).toBe('');
+    });
+
+    describe('when comparing two files with --no-index', () => {
+      const compare = (newFile: string): SpawnSyncReturns<string> => {
+        writeFileSync(join(workDir, 'old.txt'), 'one\n');
+        writeFileSync(join(workDir, 'new.txt'), 'two\n');
+        return run(['-o', 'stdout', '-f', 'json', '--', '--no-index', 'old.txt', newFile], { env: { LC_ALL: 'C' } });
+      };
+
+      test('should render the differences when the files differ', () => {
+        const result = compare('new.txt');
+
+        expect(result.stderr).toBe('');
+        expect(result.status).toBe(0);
+        expect(JSON.parse(result.stdout)[0]).toMatchObject({ deletedLines: 1, addedLines: 1 });
+      });
+
+      test('should fail with exit code 1 and the git error when a file is missing', () => {
+        const result = compare('missing.txt');
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain("exited with code 1: error: Could not access 'missing.txt'");
+        expect(result.stdout).toBe('');
+      });
+    });
+
     test('should fail with exit code 3 when the diff is empty', () => {
       const result = run(['-i', 'stdin', '-o', 'stdout'], { input: '' });
 
