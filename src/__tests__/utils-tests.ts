@@ -56,7 +56,27 @@ describe('utils', () => {
       );
     });
 
-    test('should throw when the command is killed by a signal', () => {
+    test.each([
+      [
+        'leave out the option reference after the usage',
+        'warning: not a repository\nusage: tool [<options>] <path>\n\nOptions\n    -p, --patch  generate patch\n',
+        'warning: not a repository\nusage: tool [<options>] <path>',
+      ],
+      [
+        'keep every paragraph of a stderr without usage',
+        'fatal: dubious ownership\n\n\ttool config --add safe.directory /repo\n',
+        'fatal: dubious ownership\n\n\ttool config --add safe.directory /repo',
+      ],
+    ])('should %s when the command fails', (_, stderr, expected) => {
+      const [executable, args] = node(`process.stderr.write(${JSON.stringify(stderr)}); process.exit(129)`);
+
+      expect(() => utils.execute(executable, args)).toThrow(
+        new Error(`'${executable} ${args.join(' ')}' exited with code 129: ${expected}`),
+      );
+    });
+
+    // Windows has no signals: a killed process exits with code 1.
+    test.skipIf(process.platform === 'win32')('should throw when the command is killed by a signal', () => {
       const [executable, args] = node(`process.kill(process.pid, 'SIGKILL')`);
 
       expect(() => utils.execute(executable, args)).toThrow(

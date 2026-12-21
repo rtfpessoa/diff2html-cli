@@ -197,12 +197,21 @@ describe('diff2html CLI', () => {
     });
 
     test('should fail with exit code 1 and the git error when git diff fails', () => {
-      const result = run(['-o', 'stdout', '--', 'not-a-revision'], { cwd: repoDir });
+      const result = run(['-o', 'stdout', '--', 'not-a-revision'], { cwd: repoDir, env: { LC_ALL: 'C' } });
 
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
         "Error: 'git diff --no-color not-a-revision' exited with code 128: fatal: ambiguous argument 'not-a-revision'",
       );
+      expect(result.stdout).toBe('');
+    });
+
+    test('should fail without the option reference of git diff when not in a git repository', () => {
+      const result = run(['-o', 'stdout'], { env: { LC_ALL: 'C', GIT_CEILING_DIRECTORIES: tmpdir() } });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Error: 'git diff --no-color -M -C HEAD' exited with code 129: ");
+      expect(result.stderr.trimEnd().split('\n').length).toBeLessThan(5);
       expect(result.stdout).toBe('');
     });
 
