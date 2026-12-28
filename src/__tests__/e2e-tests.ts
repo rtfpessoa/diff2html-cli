@@ -120,7 +120,10 @@ describe('diff2html CLI', () => {
       [['--summary', 'maybe'], 'Invalid values:'],
       [['--diffy', 'email'], 'Invalid values:'],
       [['--not-an-option'], 'Unknown argument'],
-      [['--highlightLanguage', 'tpl'], "Invalid --highlightLanguage value 'tpl', expected <extension>=<language>"],
+      [
+        ['--highlightLanguage', 'tpl'],
+        "Invalid --highlightLanguage value 'tpl', expected <extension or name>=<language>",
+      ],
       [['--rawTemplate', '=x.mustache'], "Invalid --rawTemplate value '=x.mustache', expected <template name>=<file>"],
       [['--rawTemplate', 'tag-file-chnged=x.mustache'], "Unknown --rawTemplate name 'tag-file-chnged'"],
     ])('should reject %j with exit code 1', (args, message) => {

@@ -124,7 +124,7 @@ Boolean options accept `--option`, `--option true`, `--option false` and `--no-o
 | --sc  | --synchronisedScroll  | Synchronised horizontal scroll                                                         | `true`, `false`            | `true`   |
 | --hc  | --highlightCode       | Highlight code                                                                         | `true`, `false`            | `true`   |
 | --hm  | --highlightMultiline  | Highlight whole hunks so multi-line comments and strings keep their colors             | `true`, `false`            | `true`   |
-| --hl  | --highlightLanguage   | Highlight files with an extension as a language: `<extension>=<language>` [1] [2]      | `[string]`                 |          |
+| --hl  | --highlightLanguage   | Highlight files as a language: `<extension or name>=<language>` [1] [2]                | `[string]`                 |          |
 | --fv  | --fileViewer          | Show one file at a time, picked from a file list, rendering it in the browser [3]      | `true`, `false`            | `false`  |
 |       | --maxFileDiffLines    | Ask before rendering a file with more diff lines than this in the file viewer          | `[number]`                 |          |
 | -t    | --title               | Page title and header (HTML) for `html` output                                         | `[string]`                 |          |
@@ -146,6 +146,8 @@ Boolean options accept `--option`, `--option true`, `--option false` and `--no-o
 [1] Repeat the option, or list several values after it, to set more than one.
 
 [2] The page uses the diff2html bundle with the most common highlight.js languages, so `<language>` must be one of them.
+A file without an extension goes by its whole name, such as `jenkinsfile`, and a dotfile by its name without the dot,
+such as `bashrc`.
 
 [3] The page embeds the parsed diff and renders only the selected file, so it stays fast on large diffs. `--summary` and
 `--fileListToggle` do not apply, since the viewer always shows its own file list.
@@ -254,6 +256,10 @@ warns and renders every file when `--fileViewer` is given.
 `diff2html --hl tpl=html --hl conf=ini -- -M HEAD~1`
 
 - highlight `.tpl` files as HTML and `.conf` files as INI
+
+`diff2html --hl jenkinsfile=groovy --hl bashrc=bash -- -M HEAD~1`
+
+- highlight `Jenkinsfile` as Groovy and `.bashrc` as Bash
 
 `diff2html --rt tag-file-changed=my-changed-tag.mustache -- -M HEAD~1`
 
