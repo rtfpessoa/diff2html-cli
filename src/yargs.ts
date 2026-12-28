@@ -342,7 +342,8 @@ export async function setup(): Promise<Argv> {
     })
     .option('highlightLanguage', {
       alias: 'hl',
-      describe: 'Highlight files as a language, as <extension or name>=<language> (repeatable)',
+      describe:
+        'Highlight files as a language, as <extension or name>=<language>, with the name for files without an extension (repeatable)',
       type: 'array',
       string: true,
       default: defaults.highlightLanguage,
