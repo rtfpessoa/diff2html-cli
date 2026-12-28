@@ -37,6 +37,23 @@ const shownFiles = (document: Document): string[] =>
     name => name.textContent?.trim() ?? '',
   );
 
+describe('page with --highlightLanguage', () => {
+  const change = (file: string): string => `--- a/${file}\n+++ b/${file}\n@@ -1 +1 @@\n-old\n+new\n`;
+
+  test.each([
+    ['main.tpl', 'tpl', 'html'],
+    ['Jenkinsfile', 'jenkinsfile', 'groovy'],
+    ['ci/Jenkinsfile', 'Jenkinsfile', 'groovy'],
+    ['.bashrc', 'bashrc', 'bash'],
+  ])('should highlight %s with %s=%s', async (file, name, language) => {
+    for (const fileViewer of [false, true]) {
+      const document = await openPage({ fileViewer, highlightLanguage: [[name, language]] }, change(file));
+
+      expect(document.querySelectorAll(`.d2h-code-line-ctn.${language}`)).toHaveLength(2);
+    }
+  });
+});
+
 describe('file viewer page', () => {
   test('should list every file and show only the first one', async () => {
     const document = await openPage({ fileViewer: true });

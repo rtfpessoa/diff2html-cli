@@ -164,7 +164,8 @@ function fileViewerScript(
     maxFileDiffLines: config.maxFileDiffLines,
   };
   const properties = [`...${toInlineScript(viewerOptions)}`];
-  const diffTooBigMessage = options.diffTooBigMessage?.(0);
+  // The CLI has one message for all files, so any file gives it.
+  const diffTooBigMessage = options.diffTooBigMessage?.(0, diffJson[0]);
   if (diffTooBigMessage !== undefined) {
     properties.push(`diffTooBigMessage: () => ${toInlineScript(diffTooBigMessage)}`);
   }

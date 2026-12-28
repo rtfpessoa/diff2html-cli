@@ -177,8 +177,8 @@ describe('yargs', () => {
     });
 
     test.each(['tpl', '=html', 'tpl='])('should reject the malformed pair `%s`', value => {
-      expect(() => parseKeyValuePairs('highlightLanguage', '<extension>=<language>')([value])).toThrow(
-        `Invalid --highlightLanguage value '${value}', expected <extension>=<language>`,
+      expect(() => parseKeyValuePairs('highlightLanguage', '<extension or name>=<language>')([value])).toThrow(
+        `Invalid --highlightLanguage value '${value}', expected <extension or name>=<language>`,
       );
     });
   });

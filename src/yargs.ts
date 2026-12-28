@@ -342,12 +342,13 @@ export async function setup(): Promise<Argv> {
     })
     .option('highlightLanguage', {
       alias: 'hl',
-      describe: 'Highlight files with an extension as a language, as <extension>=<language> (repeatable)',
+      describe:
+        'Highlight files as a language, as <extension or name>=<language>, with the name for files without an extension (repeatable)',
       type: 'array',
       string: true,
       default: defaults.highlightLanguage,
       defaultDescription: 'none',
-      coerce: parseKeyValuePairs('highlightLanguage', '<extension>=<language>'),
+      coerce: parseKeyValuePairs('highlightLanguage', '<extension or name>=<language>'),
     })
     .option('fileViewer', {
       alias: 'fv',
@@ -444,6 +445,10 @@ export async function setup(): Promise<Argv> {
     .example('diff2html --ig package-lock.json yarn.lock', 'ignore two particular files when generating the diff')
     .example('diff2html -s side --wl -- -M HEAD~1', 'side by side, wrapping long lines')
     .example('diff2html --hl tpl=html --hl conf=ini -- -M HEAD~1', 'highlight .tpl files as HTML and .conf as INI')
+    .example(
+      'diff2html --hl jenkinsfile=groovy --hl bashrc=bash -- -M HEAD~1',
+      'highlight Jenkinsfile as Groovy and .bashrc as Bash',
+    )
     .help()
     .alias('help', 'h')
     .alias('help', '?')
